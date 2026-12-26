@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>andrewrush — инструменты и игры</title>
+<meta name="description" content="Каталог браузерных инструментов и игр: офис, медиа, утилиты и игры. Работают в браузере, файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — инструменты и игры">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="andrewrush — инструменты и игры">
+<meta property="og:description" content="Каталог браузерных инструментов и игр: офис, медиа, утилиты и игры. Работают в браузере, без регистрации.">
+<meta property="og:url" content="https://andrewrush.github.io/tools/">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3Ea%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #1a2230;
+    --muted: #5b6b7f;
+    --accent: #1f5fae;
+    --accent-soft: #e8f0fa;
+    --border: #dbe3ec;
+    --shadow: 0 1px 2px rgba(16, 32, 56, .06), 0 8px 24px rgba(16, 32, 56, .06);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e141d;
+      --card: #151d29;
+      --text: #e6edf5;
+      --muted: #93a3b8;
+      --accent: #6aa9ff;
+      --accent-soft: #1b2a40;
+      --border: #243044;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; }
+  .brand { font-weight: 700; letter-spacing: .2px; color: var(--text); white-space: nowrap; }
+  .brand span { color: var(--accent); }
+  .brand small { font-weight: 600; color: var(--muted); margin-left: 8px; font-size: 13px; letter-spacing: 0; }
+  nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--accent); text-decoration: none; }
+
+  .hero { padding-top: 54px; padding-bottom: 26px; }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.5px; }
+  .hero .tagline { font-size: clamp(16px, 2.1vw, 20px); color: var(--accent); font-weight: 600; margin: 0 0 14px; }
+  .hero p.lead { max-width: 740px; margin: 0 0 22px; color: var(--muted); font-size: 17px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 28px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.1; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin: 6px 0 14px;
+  }
+  .search {
+    position: relative; flex: 1 1 280px; max-width: 420px;
+  }
+  .search svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 17px; height: 17px; color: var(--muted); pointer-events: none;
+  }
+  .search input {
+    width: 100%; padding: 10px 36px 10px 36px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font: inherit; font-size: 15px; outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .search kbd {
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+    font: 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; background: var(--bg);
+    pointer-events: none;
+  }
+  .search input:focus + kbd { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fbtn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 600;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .fbtn:hover { border-color: var(--accent); }
+  .fbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fbtn .cnt { font-weight: 500; opacity: .75; font-size: 12.5px; }
+  .fbtn:focus-visible, .search input:focus-visible, .card a:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .result-line { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; min-height: 20px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    display: flex; flex-direction: column; min-height: 100%;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .thumb { position: relative; display: block; aspect-ratio: 16 / 10; background: #0d1117; overflow: hidden; }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease, filter .4s ease; }
+  .card:hover .thumb img { transform: scale(1.03); filter: brightness(1.05); }
+  .thumb-ph {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    color: #fff; text-align: center;
+    background:
+      radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, .16) 0%, transparent 55%),
+      linear-gradient(135deg, #1f5fae 0%, #173f73 55%, #0f2748 100%);
+  }
+  .card[data-cat="media"] .thumb-ph { background: radial-gradient(120% 120% at 100% 0%, rgba(255,255,255,.16) 0%, transparent 55%), linear-gradient(135deg, #7a3db8 0%, #4b247a 55%, #2a1447 100%); }
+  .card[data-cat="games"] .thumb-ph { background: radial-gradient(120% 120% at 0% 100%, rgba(255,255,255,.16) 0%, transparent 55%), linear-gradient(135deg, #b8591f 0%, #7a3711 55%, #401c08 100%); }
+  .card[data-cat="utils"] .thumb-ph { background: radial-gradient(120% 120% at 100% 100%, rgba(255,255,255,.16) 0%, transparent 55%), linear-gradient(135deg, #1f8a70 0%, #125a48 55%, #0a352a 100%); }
+  .thumb-ph .ph-icon { font-size: 40px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+  .thumb-ph .ph-label { font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .85; }
+  .card-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid transparent;
+    font-size: 12px; font-weight: 700; line-height: 1.45;
+    color: #8a5a00; background: rgba(210, 153, 34, .14); border-color: rgba(210, 153, 34, .38);
+  }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  @media (prefers-color-scheme: dark) {
+    .badge { color: #e3b341; background: rgba(210, 153, 34, .15); border-color: rgba(210, 153, 34, .42); }
+  }
+  .card h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+  .card h3 a { color: var(--text); }
+  .card h3 a:hover { color: var(--accent); text-decoration: none; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+  .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .card.is-planned .thumb img { filter: saturate(.75); }
+
+  .empty {
+    display: none; text-align: center; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: var(--radius);
+    padding: 34px 16px; background: var(--card);
+  }
+  .empty.is-visible { display: block; }
+  .empty b { color: var(--text); }
+
+  footer { margin-top: 44px; padding: 26px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 640px) {
+    .top .wrap { height: auto; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+    nav { gap: 6px 14px; font-size: 13px; }
+    .hero { padding-top: 30px; padding-bottom: 20px; }
+    .stats { gap: 18px 26px; }
+    .actions .btn { padding: 9px 14px; font-size: 14px; }
+    .search { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .card, .thumb img, .btn { transition: none; }
+    .card:hover { transform: none; }
+    .card:hover .thumb img { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://andrewrush.github.io/" style="text-decoration:none">andrew<span>rush</span><small>инструменты и игры</small></a>
+    <nav>
+      <a href="#catalog">Каталог</a>
+      <a href="https://andrewrush.github.io/">Портфолио</a>
+      <a href="https://github.com/andrewrush" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Онлайн-инструменты и игры</h1>
+    <p class="tagline">Офис · медиа · утилиты · игры</p>
+    <p class="lead">
+      Полезные инструменты, которые работают прямо в браузере — без установки, регистрации и сервера.
+      Файлы обрабатываются локально на вашем устройстве и никуда не отправляются.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="https://andrewrush.github.io/">Портфолио проектов</a>
+      <a class="btn" href="https://github.com/andrewrush" target="_blank" rel="noopener">GitHub-профиль</a>
+    </div>
+    <div class="stats" aria-label="Сводка каталога">
+      <div class="stat"><b id="stat-available">—</b><span>доступно сейчас</span></div>
+      <div class="stat"><b id="stat-planned">—</b><span>в планах</span></div>
+      <div class="stat"><b id="stat-categories">—</b><span>категории</span></div>
+    </div>
+  </div>
+
+  <section id="catalog" aria-labelledby="catalog-title">
+    <div class="wrap">
+      <h2 id="catalog-title" hidden>Каталог</h2>
+      <div class="controls">
+        <label class="search">
+          <span hidden>Поиск по каталогу</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Поиск: pdf, видео, судоку…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <div class="filters" id="filters" role="group" aria-label="Категории"></div>
+      </div>
+      <p class="result-line" id="result-line" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">
+        <p><b>Ничего не найдено.</b></p>
+        <p>Попробуйте другой запрос или сбросьте фильтр категории.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · инструменты и игры · файлы обрабатываются локально в браузере</span>
+    <span><a href="https://andrewrush.github.io/">Портфолио</a> · <a href="https://github.com/andrewrush" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = {
+    office: { label: "Офис", icon: "📄" },
+    media: { label: "Медиа", icon: "🎬" },
+    games: { label: "Игры", icon: "🎮" },
+    utils: { label: "Утилиты", icon: "🧰" }
+  };
+  var CATEGORY_ORDER = ["office", "media", "games", "utils"];
+
+  var grid = document.getElementById("grid");
+  var filtersEl = document.getElementById("filters");
+  var searchEl = document.getElementById("search");
+  var resultEl = document.getElementById("result-line");
+  var emptyEl = document.getElementById("empty");
+
+  var state = { items: [], filter: "all", query: "" };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function catLabel(cat) {
+    var c = CATEGORIES[cat];
+    return c ? c.icon + " " + c.label : cat;
+  }
+
+  function matches(item) {
+    if (state.filter !== "all" && item.category !== state.filter) return false;
+    var q = state.query.trim().toLowerCase();
+    if (!q) return true;
+    var hay = [item.title, item.description, (item.tags || []).join(" "), item.category, catLabel(item.category)]
+      .join(" ").toLowerCase();
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+
+  function cardHtml(item) {
+    var planned = item.status === "planned";
+    var cat = CATEGORIES[item.category] || { label: item.category, icon: "🔧" };
+    var title = esc(item.title);
+    var thumb;
+    if (item.thumb && !planned) {
+      thumb = '<a class="thumb" href="' + esc(item.url) + '" aria-label="Открыть: ' + title + '">' +
+        '<img src="' + esc(item.thumb) + '" alt="' + title + '" width="640" height="400" loading="lazy" decoding="async"></a>';
+    } else {
+      thumb = '<div class="thumb thumb-ph" aria-hidden="true"><span class="ph-icon">' + cat.icon + '</span><span class="ph-label">В планах</span></div>';
+    }
+    var heading = planned
+      ? '<h3>' + title + '</h3>'
+      : '<h3><a href="' + esc(item.url) + '">' + title + '</a></h3>';
+    var badge = planned ? '<span class="badge">В планах</span>' : '';
+    var tags = (item.tags || []).length
+      ? '<div class="tags">' + item.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>'
+      : '';
+    var links = "";
+    if (!planned) {
+      links = '<div class="links">' +
+        '<a href="' + esc(item.url) + '">Открыть →</a>' +
+        (item.repo ? '<a href="' + esc(item.repo) + '" target="_blank" rel="noopener">Код</a>' : '') +
+        '</div>';
+    }
+    return '<article class="card' + (planned ? ' is-planned' : '') + '" data-cat="' + esc(item.category) + '" data-id="' + esc(item.id) + '">' +
+      thumb +
+      '<div class="card-body">' +
+        '<div class="meta"><span class="chip">' + esc(cat.icon + " " + cat.label) + '</span>' + badge + '</div>' +
+        heading +
+        '<p>' + esc(item.description) + '</p>' +
+        tags +
+        links +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderFilters() {
+    var counts = { all: state.items.length };
+    CATEGORY_ORDER.forEach(function (c) { counts[c] = 0; });
+    state.items.forEach(function (it) { if (counts[it.category] == null) counts[it.category] = 0; counts[it.category]++; });
+    var html = '<button class="fbtn" type="button" data-filter="all" aria-pressed="' + (state.filter === "all") + '">Все <span class="cnt">' + counts.all + '</span></button>';
+    CATEGORY_ORDER.forEach(function (c) {
+      html += '<button class="fbtn" type="button" data-filter="' + c + '" aria-pressed="' + (state.filter === c) + '">' +
+        esc(catLabel(c)) + ' <span class="cnt">' + (counts[c] || 0) + '</span></button>';
+    });
+    filtersEl.innerHTML = html;
+  }
+
+  function render() {
+    var shown = state.items.filter(matches);
+    grid.innerHTML = shown.map(cardHtml).join("");
+    emptyEl.classList.toggle("is-visible", shown.length === 0);
+    grid.style.display = shown.length === 0 ? "none" : "";
+    var extra = state.query.trim() ? " по запросу «" + state.query.trim() + "»" : "";
+    resultEl.textContent = shown.length === state.items.length
+      ? "В каталоге " + shown.length + " позиций: " + state.items.filter(function (i) { return i.status !== "planned"; }).length + " доступно, " + state.items.filter(function (i) { return i.status === "planned"; }).length + " в планах."
+      : "Показано " + shown.length + " из " + state.items.length + extra + ".";
+  }
+
+  function setup(data) {
+    var items = (data && data.items) || [];
+    items.sort(function (a, b) {
+      var pa = a.status === "planned" ? 1 : 0, pb = b.status === "planned" ? 1 : 0;
+      if (pa !== pb) return pa - pb;
+      var ca = CATEGORY_ORDER.indexOf(a.category), cb = CATEGORY_ORDER.indexOf(b.category);
+      if (ca !== cb) return ca - cb;
+      return 0;
+    });
+    state.items = items;
+    var available = items.filter(function (i) { return i.status !== "planned"; }).length;
+    var planned = items.filter(function (i) { return i.status === "planned"; }).length;
+    document.getElementById("stat-available").textContent = available;
+    document.getElementById("stat-planned").textContent = planned;
+    document.getElementById("stat-categories").textContent = Object.keys(CATEGORIES).length;
+    renderFilters();
+    render();
+  }
+
+  filtersEl.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-filter]") : null;
+    if (!btn) return;
+    state.filter = btn.getAttribute("data-filter");
+    renderFilters();
+    render();
+  });
+
+  var t = null;
+  searchEl.addEventListener("input", function () {
+    clearTimeout(t);
+    t = setTimeout(function () { state.query = searchEl.value; render(); }, 90);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== searchEl && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) {
+      e.preventDefault();
+      searchEl.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === searchEl && searchEl.value) {
+      searchEl.value = "";
+      state.query = "";
+      render();
+    }
+  });
+
+  fetch("tools.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(setup)
+    .catch(function (err) {
+      resultEl.textContent = "Не удалось загрузить каталог (tools.json): " + err.message + ". Откройте страницу через http(s)-сервер.";
+      emptyEl.classList.add("is-visible");
+      emptyEl.innerHTML = '<p><b>Каталог не загрузился.</b></p><p>Проверьте, что рядом с index.html лежит tools.json, и откройте сайт через GitHub Pages или локальный HTTP-сервер.</p>';
+    });
+})();
+</script>
+</body>
+</html>

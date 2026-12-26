@@ -1,0 +1,255 @@
+{
+  "updated": "2026-12-26",
+  "items": [
+    {
+      "id": "markdown-editor",
+      "title": "Markdown-редактор",
+      "category": "office",
+      "status": "available",
+      "description": "Редактор с живым предпросмотром и экспортом.",
+      "tags": ["markdown", "текст", "экспорт"],
+      "url": "https://andrewrush.github.io/tools/markdown-editor.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/tool-markdown-editor.jpg"
+    },
+    {
+      "id": "todo-list",
+      "title": "Todo-лист",
+      "category": "office",
+      "status": "available",
+      "description": "Список задач с сохранением в локальном хранилище браузера.",
+      "tags": ["задачи", "localStorage"],
+      "url": "https://andrewrush.github.io/tools/todo-list.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/tool-todo-list.jpg"
+    },
+    {
+      "id": "office-viewer",
+      "title": "Документы Microsoft Office: просмотр и редактирование",
+      "category": "office",
+      "status": "planned",
+      "description": "Открыть DOCX, XLSX и PPTX прямо в браузере: просмотр, базовое редактирование и экспорт. Файлы не покидают устройство.",
+      "tags": ["docx", "xlsx", "pptx", "office"]
+    },
+    {
+      "id": "pdf-toolbox",
+      "title": "PDF-комбайн",
+      "category": "office",
+      "status": "planned",
+      "description": "Объединить, разделить, повернуть и сжать PDF, конвертировать страницы в изображения и собрать PDF из картинок.",
+      "tags": ["pdf", "конвертация"]
+    },
+    {
+      "id": "tables-editor",
+      "title": "Таблицы и CSV/XLSX",
+      "category": "office",
+      "status": "planned",
+      "description": "Редактор таблиц с импортом и экспортом CSV/XLSX, сортировкой и простыми формулами.",
+      "tags": ["csv", "xlsx", "таблицы"]
+    },
+    {
+      "id": "notes",
+      "title": "Заметки",
+      "category": "office",
+      "status": "planned",
+      "description": "Локальные заметки в Markdown: папки, поиск, офлайн-хранение в IndexedDB.",
+      "tags": ["заметки", "markdown", "offline"]
+    },
+    {
+      "id": "text-diff",
+      "title": "Сравнение текстов",
+      "category": "office",
+      "status": "planned",
+      "description": "Построчный и посимвольный diff двух текстов с подсветкой изменений.",
+      "tags": ["diff", "текст"]
+    },
+    {
+      "id": "ocr",
+      "title": "OCR: текст с изображений и PDF",
+      "category": "office",
+      "status": "planned",
+      "description": "Распознавание текста локально в браузере (Tesseract.js WASM): картинки, скриншоты, сканы и PDF.",
+      "tags": ["ocr", "wasm", "pdf"]
+    },
+
+    {
+      "id": "advanced-image-editor",
+      "title": "Редактор изображений",
+      "category": "media",
+      "status": "available",
+      "description": "Фильтры и базовая коррекция изображений прямо в браузере.",
+      "tags": ["изображения", "фильтры"],
+      "url": "https://andrewrush.github.io/tools/advanced-image-editor.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/tool-advanced-image-editor.jpg"
+    },
+    {
+      "id": "screen-recorder",
+      "title": "Запись экрана со звуком",
+      "category": "media",
+      "status": "available",
+      "description": "Запись экрана и звука через MediaRecorder: MP4 (H.264/AAC), фолбэк — WebM (VP9/Opus).",
+      "tags": ["экран", "запись", "mp4"],
+      "url": "https://andrewrush.github.io/games/screen-recorder.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/game-screen-recorder.jpg"
+    },
+    {
+      "id": "wasm-video-player",
+      "title": "wasm-video-player",
+      "category": "media",
+      "status": "available",
+      "description": "Видеоплеер на FFmpeg WASM: MKV, HEVC, AVI, MOV; LIVE-транскод, перемотка по чанкам с превью, конвертер, PWA.",
+      "tags": ["видео", "ffmpeg", "wasm", "live"],
+      "url": "https://andrewrush.github.io/wasm-video-player/",
+      "repo": "https://github.com/andrewrush/wasm-video-player",
+      "thumb": "https://andrewrush.github.io/assets/previews/project-wasm-video-player-4.jpg"
+    },
+    {
+      "id": "hybrid-video-converter",
+      "title": "hybrid-video-converter",
+      "category": "media",
+      "status": "available",
+      "description": "Гибридный видеоконвертер: быстрый путь через WebCodecs/MediaRecorder (GPU) и универсальный через FFmpeg WASM.",
+      "tags": ["видео", "webcodecs", "ffmpeg"],
+      "url": "https://andrewrush.github.io/hybrid-video-converter/",
+      "repo": "https://github.com/andrewrush/hybrid-video-converter",
+      "thumb": "https://andrewrush.github.io/assets/previews/project-hybrid-video-converter.jpg"
+    },
+    {
+      "id": "audio-toolbox",
+      "title": "Аудиокомбайн",
+      "category": "media",
+      "status": "planned",
+      "description": "Обрезка, склейка, конвертация и нормализация громкости: WAV, MP3, OGG, FLAC.",
+      "tags": ["аудио", "конвертация"]
+    },
+    {
+      "id": "subtitle-editor",
+      "title": "Редактор субтитров SRT/VTT",
+      "category": "media",
+      "status": "planned",
+      "description": "Правка таймингов, сдвиг, превью с видео, конвертация SRT ↔ VTT.",
+      "tags": ["субтитры", "srt", "vtt"]
+    },
+    {
+      "id": "gif-maker",
+      "title": "GIF-мейкер",
+      "category": "media",
+      "status": "planned",
+      "description": "Видео → GIF с обрезкой, выбором размера и палитрой цветов.",
+      "tags": ["gif", "видео"]
+    },
+    {
+      "id": "image-toolbox",
+      "title": "Комбайн для изображений",
+      "category": "media",
+      "status": "planned",
+      "description": "Сжатие, изменение размера, конвертация форматов, удаление фона и коллажи.",
+      "tags": ["изображения", "сжатие", "фон"]
+    },
+
+    {
+      "id": "snake",
+      "title": "Snake",
+      "category": "games",
+      "status": "available",
+      "description": "Классическая «Змейка» на Canvas.",
+      "tags": ["canvas", "аркада"],
+      "url": "https://andrewrush.github.io/games/snake.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/game-snake.jpg"
+    },
+    {
+      "id": "tetris",
+      "title": "Тетрис с ИИ",
+      "category": "games",
+      "status": "available",
+      "description": "Тетрис с компьютерным помощником, оценивающим позицию.",
+      "tags": ["canvas", "ии"],
+      "url": "https://andrewrush.github.io/games/tetris.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/game-tetris.jpg"
+    },
+    {
+      "id": "minesweeper",
+      "title": "Сапёр",
+      "category": "games",
+      "status": "available",
+      "description": "«Сапёр» с генерацией поля и подсчётом соседних мин.",
+      "tags": ["логика"],
+      "url": "https://andrewrush.github.io/games/minesweeper.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/game-minesweeper.jpg"
+    },
+    {
+      "id": "soft-body",
+      "title": "Мягкое тело",
+      "category": "games",
+      "status": "available",
+      "description": "Физика мягкого тела и случайные препятствия; управление WASD в любой раскладке. Вдохновлено игрой Gish; собственная реализация, не связанная с правообладателями.",
+      "tags": ["физика", "canvas"],
+      "url": "https://andrewrush.github.io/games/soft-body.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/game-soft-body.jpg"
+    },
+    {
+      "id": "game-2048",
+      "title": "2048 с ИИ",
+      "category": "games",
+      "status": "planned",
+      "description": "Классическая 2048 плюс режим ИИ: подсказка лучшего хода и автоплей (expectimax в Web Worker).",
+      "tags": ["2048", "ии", "головоломка"]
+    },
+    {
+      "id": "sudoku",
+      "title": "Судоку: решатель и OCR",
+      "category": "games",
+      "status": "planned",
+      "description": "Ввод с клавиатуры или распознавание сетки с картинки, скриншота или буфера обмена; показ оригинала рядом, ручная правка распознанного и решение любого судоку.",
+      "tags": ["судоку", "ocr", "решатель"]
+    },
+
+    {
+      "id": "calculator",
+      "title": "Калькулятор",
+      "category": "utils",
+      "status": "available",
+      "description": "Простой калькулятор: крупное контрастное табло, аккуратные кнопки и поддержка клавиатуры.",
+      "tags": ["математика"],
+      "url": "https://andrewrush.github.io/tools/calculator.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/tool-calculator.jpg"
+    },
+    {
+      "id": "advanced-calculator",
+      "title": "Продвинутый калькулятор",
+      "category": "utils",
+      "status": "available",
+      "description": "Научный калькулятор: функции, история вычислений, работа с выражениями.",
+      "tags": ["математика", "функции"],
+      "url": "https://andrewrush.github.io/tools/advanced-calculator.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/tool-advanced-calculator.jpg"
+    },
+    {
+      "id": "timer-stopwatch",
+      "title": "Таймер и секундомер",
+      "category": "utils",
+      "status": "available",
+      "description": "Таймер обратного отсчёта и секундомер.",
+      "tags": ["время"],
+      "url": "https://andrewrush.github.io/tools/timer-stopwatch.html",
+      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "thumb": "https://andrewrush.github.io/assets/previews/tool-timer-stopwatch.jpg"
+    },
+    {
+      "id": "utils-toolbox",
+      "title": "Комбайн утилит",
+      "category": "utils",
+      "status": "planned",
+      "description": "JSON-форматтер, регулярные выражения, Base64/URL, хеши, генератор паролей, QR, палитры цветов, Unix-время, CIDR.",
+      "tags": ["json", "regex", "base64", "qr"]
+    }
+  ]
+}
