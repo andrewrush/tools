@@ -35,9 +35,12 @@
       "id": "pdf-toolbox",
       "title": "PDF-комбайн",
       "category": "office",
-      "status": "planned",
-      "description": "Объединить, разделить, повернуть и сжать PDF, конвертировать страницы в изображения и собрать PDF из картинок.",
-      "tags": ["pdf", "конвертация"]
+      "status": "available",
+      "description": "Объединить, разделить, повернуть и удалить страницы, собрать PDF из картинок, конвертировать страницы в изображения, сжать PDF и извлечь текст.",
+      "tags": ["pdf", "конвертация", "сжатие", "текст"],
+      "url": "https://andrewrush.github.io/office/pdf.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/pdf-preview.jpg"
     },
     {
       "id": "tables-editor",
