@@ -200,9 +200,12 @@
       "id": "game-2048",
       "title": "2048 с ИИ",
       "category": "games",
-      "status": "planned",
-      "description": "Классическая 2048 плюс режим ИИ: подсказка лучшего хода и автоплей (expectimax в Web Worker).",
-      "tags": ["2048", "ии", "головоломка"]
+      "status": "available",
+      "description": "Классическая 2048 и ИИ-помощник на expectimax (Web Worker): подсказка лучшего хода и автоплей, отмена ходов, свайпы, сохранение партии и рекорда.",
+      "tags": ["2048", "ии", "головоломка"],
+      "url": "https://andrewrush.github.io/games/2048.html",
+      "repo": "https://github.com/andrewrush/games",
+      "thumb": "https://andrewrush.github.io/games/assets/2048-preview.jpg"
     },
     {
       "id": "sudoku",
