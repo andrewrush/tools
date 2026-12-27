@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "items": [
     {
       "id": "markdown-editor",
@@ -211,9 +211,12 @@
       "id": "sudoku",
       "title": "Судоку: решатель и OCR",
       "category": "games",
-      "status": "planned",
-      "description": "Ввод с клавиатуры или распознавание сетки с картинки, скриншота или буфера обмена; показ оригинала рядом, ручная правка распознанного и решение любого судоку.",
-      "tags": ["судоку", "ocr", "решатель"]
+      "status": "available",
+      "description": "Ввод с клавиатуры или распознавание сетки с картинки, скриншота или буфера обмена; показ оригинала рядом с сеткой-подсказкой, ручная правка неуверенных клеток и решение любого судоку.",
+      "tags": ["судоку", "ocr", "решатель"],
+      "url": "https://andrewrush.github.io/games/sudoku.html",
+      "repo": "https://github.com/andrewrush/games",
+      "thumb": "https://andrewrush.github.io/games/assets/sudoku-preview.jpg"
     },
 
     {
