@@ -79,9 +79,12 @@
       "id": "ocr",
       "title": "OCR: текст с изображений и PDF",
       "category": "office",
-      "status": "planned",
-      "description": "Распознавание текста локально в браузере (Tesseract.js WASM): картинки, скриншоты, сканы и PDF.",
-      "tags": ["ocr", "wasm", "pdf"]
+      "status": "available",
+      "description": "Распознавание текста локально в браузере (Tesseract.js WASM): картинки, скриншоты, сканы и PDF, русский и английский, вставка из буфера, редактирование, копирование и скачивание .txt.",
+      "tags": ["ocr", "wasm", "pdf"],
+      "url": "https://andrewrush.github.io/office/ocr.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/ocr-preview.jpg"
     },
 
     {
