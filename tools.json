@@ -46,9 +46,12 @@
       "id": "tables-editor",
       "title": "Таблицы и CSV/XLSX",
       "category": "office",
-      "status": "planned",
-      "description": "Редактор таблиц с импортом и экспортом CSV/XLSX, сортировкой и простыми формулами.",
-      "tags": ["csv", "xlsx", "таблицы"]
+      "status": "available",
+      "description": "Редактор таблиц в браузере: открытие и сохранение CSV/XLSX, несколько листов, формулы (SUM, AVERAGE, IF, ROUND и др.), сортировка, строки и столбцы, вставка из буфера и drag&drop.",
+      "tags": ["csv", "xlsx", "таблицы", "формулы"],
+      "url": "https://andrewrush.github.io/office/tables.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/tables-preview.jpg"
     },
     {
       "id": "notes",
