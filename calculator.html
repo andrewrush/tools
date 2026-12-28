@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            background: #f2f4f7;
+        }
+
+        .calculator {
+            width: 320px;
+            padding: 18px;
+            background: #2c2c30;
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, .28), inset 0 1px 0 rgba(255, 255, 255, .08);
+        }
+
+        .display {
+            display: block;
+            width: 100%;
+            height: 78px;
+            margin: 0 0 14px;
+            padding: 0 16px;
+            font: 600 2.15rem/1 "Segoe UI", Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            letter-spacing: .4px;
+            color: #f5f5f7;
+            -webkit-text-fill-color: #f5f5f7;
+            background: #17171a;
+            border: 1px solid #0b0b0d;
+            border-radius: 12px;
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .07);
+            outline: none;
+            opacity: 1;
+            cursor: default;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 62px;
+            padding: 0;
+            font: 500 1.5rem/1 "Segoe UI", Arial, sans-serif;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: #4a4a50;
+            color: #fff;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background .15s ease, transform .08s ease;
+        }
+
+        button:hover { background: #5a5a62; }
+        button:active { transform: translateY(1px); filter: brightness(1.08); }
+        button:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+
+        .operator { background: #ff9f0a; color: #1d1d1f; font-weight: 600; }
+        .operator:hover { background: #ffb340; }
+        .equals { background: #0a84ff; font-weight: 600; }
+        .equals:hover { background: #3d9bff; }
+        .clear { background: #ff453a; }
+        .clear:hover { background: #ff6961; }
+    </style>
+</head>
+<body>
+    <div class="calculator" role="application" aria-label="Калькулятор">
+        <input type="text" class="display" id="display" aria-label="Табло калькулятора" value="0" disabled>
+        <div class="buttons">
+            <button class="clear" type="button" aria-label="Очистить" onclick="clearDisplay()">C</button>
+            <button type="button" onclick="appendToDisplay('(')">(</button>
+            <button type="button" onclick="appendToDisplay(')')">)</button>
+            <button class="operator" type="button" aria-label="Деление" onclick="appendToDisplay('/')">÷</button>
+            <button type="button" onclick="appendToDisplay('7')">7</button>
+            <button type="button" onclick="appendToDisplay('8')">8</button>
+            <button type="button" onclick="appendToDisplay('9')">9</button>
+            <button class="operator" type="button" aria-label="Умножение" onclick="appendToDisplay('*')">×</button>
+            <button type="button" onclick="appendToDisplay('4')">4</button>
+            <button type="button" onclick="appendToDisplay('5')">5</button>
+            <button type="button" onclick="appendToDisplay('6')">6</button>
+            <button class="operator" type="button" aria-label="Вычитание" onclick="appendToDisplay('-')">−</button>
+            <button type="button" onclick="appendToDisplay('1')">1</button>
+            <button type="button" onclick="appendToDisplay('2')">2</button>
+            <button type="button" onclick="appendToDisplay('3')">3</button>
+            <button class="operator" type="button" aria-label="Сложение" onclick="appendToDisplay('+')">+</button>
+            <button type="button" onclick="appendToDisplay('0')">0</button>
+            <button type="button" onclick="appendToDisplay('.')">.</button>
+            <button class="equals" type="button" aria-label="Равно" onclick="calculate()">=</button>
+            <button class="operator" type="button" aria-label="Стереть последний символ" onclick="backspace()">⌫</button>
+        </div>
+    </div>
+
+    <script>
+        // Внутреннее выражение хранится в «программных» символах (*, /, -),
+        // а на табло выводится с привычными математическими знаками (×, ÷, −).
+        let expr = '';
+        let errorShown = false;
+        const display = document.getElementById('display');
+
+        function render() {
+            display.value = expr
+                ? expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−')
+                : '0';
+        }
+
+        function appendToDisplay(value) {
+            if (errorShown) { expr = ''; errorShown = false; render(); }
+
+            // «(2)3» и «(2)(3)» трактуем как умножение: (2)*3, (2)*(3)
+            if (/\)$/.test(expr) && (/^[0-9.]$/.test(value) || value === '(')) expr += '*';
+
+            if (value === '.') {
+                const tail = expr.split(/[+\-*/()]/).pop();
+                if (tail.includes('.')) return;
+                if (!tail) value = '0.';
+            } else if ('+-*/'.includes(value)) {
+                const last = expr.slice(-1);
+                if (!expr && value !== '-') return;
+                if ('+-*/'.includes(last)) {
+                    // разрешаем унарный минус после оператора или открывающей скобки
+                    if (value === '-' && last !== '-' && !/[)]/.test(last)) {
+                        expr += value;
+                        render();
+                    }
+                    return;
+                }
+            } else if (value === ')') {
+                const open = (expr.match(/\(/g) || []).length;
+                const close = (expr.match(/\)/g) || []).length;
+                if (open <= close || /[+\-*/(.]$/.test(expr)) return;
+            } else if (value === '(') {
+                // «2(3)» трактуем как умножение: 2*(3)
+                if (/[0-9]$/.test(expr)) expr += '*';
+            }
+
+            expr += value;
+            render();
+        }
+
+        function clearDisplay() {
+            expr = '';
+            errorShown = false;
+            render();
+        }
+
+        function backspace() {
+            if (errorShown) { clearDisplay(); return; }
+            expr = expr.slice(0, -1);
+            render();
+        }
+
+        // Приводим выражение к безопасному виду: знаки с табло и запятая → программные
+        // символы, убираем пустые скобки, висящие в конце операторы/точки и лишние скобки.
+        function prepareSource(text) {
+            let s = String(text || '');
+            s = s.replace(/[×∗∙·＊]/g, '*').replace(/[÷∕／]/g, '/')
+                 .replace(/[−–—－]/g, '-').replace(/[，,]/g, '.')
+                 .replace(/＋/g, '+').replace(/（/g, '(').replace(/）/g, ')')
+                 .replace(/\s+/g, '');
+            s = s.replace(/[^0-9+\-*/().]/g, '');
+            let prev;
+            do {
+                prev = s;
+                s = s.replace(/\(\)/g, '');
+                s = s.replace(/[+\-*/]+$/, '');
+                s = s.replace(/[.(]+$/, '');
+            } while (s !== prev);
+            // балансируем скобки: лишние «)» убираем, недостающие добавляем
+            let out = '', depth = 0;
+            for (let i = 0; i < s.length; i++) {
+                const c = s.charAt(i);
+                if (c === '(') { depth++; out += c; }
+                else if (c === ')') { if (depth > 0) { depth--; out += c; } }
+                else out += c;
+            }
+            out += ')'.repeat(depth);
+            return out.replace(/[+\-*/]+$/, '');
+        }
+
+        // Вычисление без eval: рекурсивный разбор выражения с +, -, *, /, скобками,
+        // унарным минусом и неявным умножением (2(3+4), (2)3). Синтаксически
+        // некорректное выражение после очистки даёт «Ошибку», деление на 0 — тоже.
+        function evaluateExpression(src) {
+            let pos = 0;
+            function peek() { return src.charAt(pos); }
+            function parseNumber() {
+                const start = pos;
+                let dots = 0, digits = 0;
+                while (pos < src.length) {
+                    const c = src.charAt(pos);
+                    if (c >= '0' && c <= '9') { digits++; pos++; }
+                    else if (c === '.' && dots === 0) { dots++; pos++; }
+                    else break;
+                }
+                if (!digits) throw new SyntaxError('number');
+                return parseFloat(src.slice(start, pos));
+            }
+            function parsePrimary() {
+                const c = peek();
+                if (c === '(') {
+                    pos++;
+                    const v = parseSum();
+                    if (peek() !== ')') throw new SyntaxError('paren');
+                    pos++;
+                    return v;
+                }
+                if (c === '+' || c === '-') {
+                    pos++;
+                    const v = parsePrimary();
+                    return c === '-' ? -v : v;
+                }
+                return parseNumber();
+            }
+            function parseProduct() {
+                let v = parsePrimary();
+                while (pos < src.length) {
+                    const c = peek();
+                    if (c === '*' || c === '/') {
+                        pos++;
+                        const r = parsePrimary();
+                        if (c === '/') {
+                            if (r === 0) throw new RangeError('division by zero');
+                            v /= r;
+                        } else {
+                            v *= r;
+                        }
+                    } else if (c === '(' || (c >= '0' && c <= '9')) {
+                        // неявное умножение: 2(3+4), (2)3, (2)(3)
+                        v *= parsePrimary();
+                    } else {
+                        break;
+                    }
+                }
+                return v;
+            }
+            function parseSum() {
+                let v = parseProduct();
+                while (pos < src.length) {
+                    const c = peek();
+                    if (c === '+' || c === '-') {
+                        pos++;
+                        const r = parseProduct();
+                        v = c === '-' ? v - r : v + r;
+                    } else {
+                        break;
+                    }
+                }
+                return v;
+            }
+            const result = parseSum();
+            if (pos !== src.length) throw new SyntaxError('tail');
+            if (typeof result !== 'number' || !isFinite(result)) throw new RangeError('bad result');
+            return result;
+        }
+
+        function calculate() {
+            if (errorShown) return;
+            const source = prepareSource(expr);
+            if (!source || !/[0-9]/.test(source)) return;
+            try {
+                const result = evaluateExpression(source);
+                let value = parseFloat(result.toPrecision(12));
+                if (Object.is(value, -0)) value = 0;
+                expr = String(value);
+                errorShown = false;
+                render();
+            } catch (e) {
+                expr = '';
+                errorShown = true;
+                display.value = 'Ошибка';
+            }
+        }
+
+        // Преобразование клавиши в действие калькулятора.
+        // 1) Цифровой блок (Numpad) определяется по физическому e.code, по e.location === 3
+        //    и по e.keyCode (96–111) — не зависит от раскладки и от NumLock. Для него
+        //    используем e.code/keyCode, а не e.key: при выключенном NumLock браузеры
+        //    отдают в e.key стрелки/Home/End/Delete, а в нестандартных раскладках —
+        //    чужие символы; запятая на numpad в русской раскладке — это десятичная точка.
+        // 2) Обычные клавиши — по e.key (символ с учётом раскладки: русской, английской,
+        //    французской и т. д.), а если e.key не распознан — запасной разбор по
+        //    физической клавише e.code и по устаревшему e.keyCode.
+        const SYMBOLS = {
+            '×': '*', '∗': '*', '∙': '*', '·': '*', '＊': '*',
+            '÷': '/', '∕': '/', '／': '/',
+            '−': '-', '–': '-', '—': '-', '－': '-',
+            '＋': '+', '＝': '=', '（': '(', '）': ')',
+            '．': '.', '。': '.', '，': '.', ',': '.',
+            '０': '0', '１': '1', '２': '2', '３': '3', '４': '4',
+            '５': '5', '６': '6', '７': '7', '８': '8', '９': '9'
+        };
+
+        function charToAction(k) {
+            let c = k;
+            if (SYMBOLS[c]) c = SYMBOLS[c];
+            if (c >= '0' && c <= '9') return c;
+            if ('+-*/().'.includes(c)) return c;
+            if (c === '=') return '=';
+            if (c === 'x' || c === 'X' || c === 'х' || c === 'Х') return '*';
+            if (c === ':') return '/';
+            return null;
+        }
+
+        const NUMPAD_BY_CODE = {
+            Numpad0: '0', Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad4: '4',
+            Numpad5: '5', Numpad6: '6', Numpad7: '7', Numpad8: '8', Numpad9: '9',
+            NumpadMultiply: '*', NumpadAdd: '+', NumpadSubtract: '-', NumpadDivide: '/',
+            NumpadDecimal: '.', NumpadComma: '.', NumpadEqual: '=', NumpadEnter: '=',
+            'Numpad*': '*', 'Numpad+': '+', 'Numpad-': '-', 'Numpad/': '/', 'Numpad.': '.'
+        };
+
+        // e.keyCode цифрового блока: с NumLock (96–111) и без NumLock (навигационные коды).
+        const NUMPAD_BY_KEYCODE = {
+            96: '0', 97: '1', 98: '2', 99: '3', 100: '4', 101: '5', 102: '6', 103: '7', 104: '8', 105: '9',
+            106: '*', 107: '+', 109: '-', 110: '.', 111: '/', 13: '=',
+            45: '0', 35: '1', 40: '2', 34: '3', 37: '4', 12: '5', 39: '6', 36: '7', 38: '8', 33: '9', 46: '.'
+        };
+
+        function mapKey(e) {
+            const k = (typeof e.key === 'string') ? e.key : '';
+            const code = (typeof e.code === 'string') ? e.code : '';
+            const kc = e.keyCode || e.which || 0;
+            const loc = e.location || 0;
+
+            // --- цифровой блок (Numpad) ---
+            const isNumpad = code.indexOf('Numpad') === 0 || loc === 3 || (kc >= 96 && kc <= 111);
+            if (isNumpad) {
+                if (NUMPAD_BY_CODE[code]) return NUMPAD_BY_CODE[code];
+                if (NUMPAD_BY_KEYCODE[kc]) return NUMPAD_BY_KEYCODE[kc];
+                if (k.length === 1) {
+                    const fromKey = charToAction(k);
+                    if (fromKey) return fromKey;
+                }
+                if (k === 'Enter') return '=';
+                if (k === 'Backspace') return 'Backspace';
+                if (k === 'Escape' || k === 'Delete') return 'Escape';
+                // если цифровой блок пришёл с кодом обычной клавиши — разбираем его ниже
+            }
+
+            // --- именованные клавиши ---
+            if (k === 'Enter') return '=';
+            if (k === 'Backspace') return 'Backspace';
+            if (k === 'Escape' || k === 'Delete') return 'Escape';
+
+            // --- символ из e.key (учитывает раскладку) ---
+            if (k.length === 1) {
+                const ch = charToAction(k);
+                if (ch) return ch;
+                if (k === 'c' || k === 'C' || k === 'с' || k === 'С') return 'Escape';
+            }
+
+            // --- старые имена клавиш ---
+            if (k === 'Multiply') return '*';
+            if (k === 'Divide') return '/';
+            if (k === 'Add') return '+';
+            if (k === 'Subtract') return '-';
+            if (k === 'Decimal') return '.';
+
+            // --- запасной разбор по физической клавише (e.code) ---
+            if (code) {
+                const dm = /^Digit([0-9])$/.exec(code);
+                if (dm) return (e.shiftKey && dm[1] === '8') ? '*' : dm[1];
+                if (code === 'Equal') return e.shiftKey ? '+' : '=';
+                if (code === 'Minus') return '-';
+                if (code === 'Slash') return '/';
+                if (code === 'Period' || code === 'Comma') return '.';
+                if (code === 'Backspace') return 'Backspace';
+                if (code === 'Escape' || code === 'Delete') return 'Escape';
+            }
+
+            // --- запасной разбор по устаревшему e.keyCode ---
+            if (kc >= 48 && kc <= 57) return (e.shiftKey && kc === 56) ? '*' : String(kc - 48);
+            if (kc === 187 || kc === 61) return e.shiftKey ? '+' : '=';
+            if (kc === 189 || kc === 173) return '-';
+            if (kc === 191) return '/';
+            if (kc === 190 || kc === 188) return '.';
+            if (kc === 13) return '=';
+            if (kc === 8) return 'Backspace';
+            if (kc === 27 || kc === 46 || kc === 67) return 'Escape';
+            return null;
+        }
+
+        // Поддержка клавиатуры. Сочетания Ctrl/Alt/Meta не перехватываем,
+        // кроме AltGr (на некоторых раскладках им набирают цифры и знаки).
+        document.addEventListener('keydown', function (e) {
+            if (e.isComposing || e.keyCode === 229) return;
+            // AltGr: в Windows это Ctrl+Alt; в некоторых браузерах getModifierState('AltGraph')
+            // может не срабатывать, поэтому считаем AltGr и сочетание ctrlKey+altKey.
+            const altGraph = (e.ctrlKey && e.altKey) ||
+                ((typeof e.getModifierState === 'function') && e.getModifierState('AltGraph'));
+            if (e.metaKey && !altGraph) return;
+            if ((e.ctrlKey || e.altKey) && !altGraph) return;
+            const action = mapKey(e);
+            if (action === null) return;
+            e.preventDefault();
+            if (action === '=') calculate();
+            else if (action === 'Backspace') backspace();
+            else if (action === 'Escape') clearDisplay();
+            else appendToDisplay(action);
+        });
+
+        // Диагностика клавиатуры: откройте calculator.html?debug=1 (или #debug),
+        // чтобы видеть, какие именно события приходят из браузера.
+        if (/[?&#]debug\b/i.test(location.search + location.hash)) {
+            const box = document.createElement('pre');
+            box.id = 'key-debug';
+            box.style.cssText = 'position:fixed;left:10px;bottom:10px;max-width:92vw;margin:0;padding:8px 10px;' +
+                'background:#111;color:#9f9;font:12px/1.45 Consolas,monospace;border-radius:8px;' +
+                'white-space:pre-wrap;pointer-events:none;z-index:10;opacity:.94';
+            box.textContent = 'Нажмите клавиши…';
+            document.body.appendChild(box);
+            document.addEventListener('keydown', function (e) {
+                let nl = '';
+                try { nl = e.getModifierState ? e.getModifierState('NumLock') : ''; } catch (err) {}
+                const info = 'key=' + JSON.stringify(e.key) + '  code=' + JSON.stringify(e.code) +
+                    '  keyCode=' + e.keyCode + '  which=' + e.which + '  location=' + e.location +
+                    '  shift=' + e.shiftKey + '  NumLock=' + nl;
+                setTimeout(function () {
+                    box.textContent = info + '\nтабло: ' + display.value + '   (внутри: ' + JSON.stringify(expr) + ')';
+                }, 0);
+            }, true);
+        }
+    </script>
+</body>
+</html>

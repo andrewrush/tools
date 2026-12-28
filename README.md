@@ -7,6 +7,7 @@
 ## Что внутри
 
 - `index.html` — страница каталога: поиск, фильтры по категориям (Офис, Медиа, Игры, Утилиты), карточки с превью, тегами и ссылками «Открыть» / «Код»; тёмная и светлая тема автоматически по системной настройке, адаптивная вёрстка, доступность с клавиатуры (`/` — фокус в поиск, `Esc` — очистить).
+- `markdown-editor.html`, `todo-list.html`, `calculator.html`, `advanced-calculator.html`, `timer-stopwatch.html`, `advanced-image-editor.html` — существующие инструменты основного сайта: адрес `/tools/` теперь обслуживается этим репозиторием, поэтому их страницы продублированы сюда (на основном сайте файлы тоже остались).
 - `tools.json` — данные каталога: `id`, `title`, `category` (`office` | `media` | `games` | `utils`), `status` (`available` | `planned`), `description`, `tags`, `url` (демо), `repo` (код), `thumb` (превью 16:10). Превью для существующих инструментов берутся с основного сайта (`https://andrewrush.github.io/assets/previews/…`).
 - `.nojekyll` — отключение Jekyll.
 

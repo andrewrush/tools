@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏱️ Таймер и Секундомер</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border: #444444;
+            --panel: #2d2d2d;
+            --accent: #4a86e8;
+            --accent-hover: #5a96f8;
+            --timer: #ff5722;
+            --stopwatch: #4caf50;
+            --active: #2196f3;
+            --completed: #9c27b0;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border: #dddddd;
+            --panel: #eeeeee;
+            --accent: #2962ff;
+            --accent-hover: #427bff;
+            --timer: #f44336;
+            --stopwatch: #43a047;
+            --active: #1976d2;
+            --completed: #7b1fa2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-hover);
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--panel);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: none;
+            background: var(--panel);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--bg-secondary);
+        }
+
+        .panel {
+            display: none;
+            background: var(--panel);
+            padding: 24px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .display {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+            font-family: 'Courier New', monospace;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-timer {
+            background: var(--timer);
+            color: white;
+        }
+
+        .btn-timer:hover {
+            background: #e64a19;
+        }
+
+        .btn-stopwatch {
+            background: var(--stopwatch);
+            color: white;
+        }
+
+        .btn-stopwatch:hover {
+            background: #388e3c;
+        }
+
+        .btn-active {
+            background: var(--active);
+            color: white;
+        }
+
+        .btn-active:hover {
+            background: #1565c0;
+        }
+
+        .btn-completed {
+            background: var(--completed);
+            color: white;
+        }
+
+        .btn-completed:hover {
+            background: #6a1b9a;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .time-input {
+            width: 60px;
+            padding: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .time-label {
+            display: block;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .laps {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            padding: 10px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+
+        .lap-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .lap-number {
+            font-weight: bold;
+            min-width: 30px;
+        }
+
+        .history {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            padding: 10px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin: 6px 0;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            border-left: 3px solid var(--accent);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .history-item.timer {
+            border-left-color: var(--timer);
+        }
+
+        .history-item.stopwatch {
+            border-left-color: var(--stopwatch);
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .history-actions button {
+            padding: 6px 12px;
+            font-size: 0.8em;
+        }
+
+        .settings {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 16px;
+        }
+
+        .settings h3 {
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .settings-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .settings-group label {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .display {
+                font-size: 2.5em;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.9em;
+            }
+            
+            .time-input {
+                width: 50px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏱️ Таймер и Секундомер</h1>
+            <button class="theme-toggle" id="themeToggle">🌓</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="timer">⏲️ Таймер</button>
+            <button class="tab" data-tab="stopwatch">⏱️ Секундомер</button>
+            <button class="tab" data-tab="history">📚 История</button>
+        </div>
+
+        <!-- Панель Таймера -->
+        <div class="panel active" id="timer-panel">
+            <div class="display" id="timerDisplay">00:00:00</div>
+            
+            <div class="input-group">
+                <div>
+                    <input type="number" id="timerHours" class="time-input" min="0" max="99" value="0">
+                    <span class="time-label">Часы</span>
+                </div>
+                <div>
+                    <input type="number" id="timerMinutes" class="time-input" min="0" max="59" value="0">
+                    <span class="time-label">Минуты</span>
+                </div>
+                <div>
+                    <input type="number" id="timerSeconds" class="time-input" min="0" max="59" value="0">
+                    <span class="time-label">Секунды</span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-timer" id="timerStartBtn" onclick="startTimer()">▶️ Старт</button>
+                <button class="btn btn-active" id="timerPauseBtn" onclick="pauseTimer()" style="display: none;">⏸️ Пауза</button>
+                <button class="btn btn-completed" id="timerResetBtn" onclick="resetTimer()">⏹️ Сброс</button>
+            </div>
+            
+            <div class="settings">
+                <h3>Настройки таймера</h3>
+                <div class="settings-group">
+                    <label>Звуковое оповещение:</label>
+                    <input type="checkbox" id="timerSound" checked>
+                </div>
+                <div class="settings-group">
+                    <label>Вибрация (если поддерживается):</label>
+                    <input type="checkbox" id="timerVibration" checked>
+                </div>
+                <div class="settings-group">
+                    <label>Автоматический сброс после завершения:</label>
+                    <input type="checkbox" id="timerAutoReset">
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель Секундомера -->
+        <div class="panel" id="stopwatch-panel">
+            <div class="display" id="stopwatchDisplay">00:00:00.00</div>
+            
+            <div class="controls">
+                <button class="btn btn-stopwatch" id="stopwatchStartBtn" onclick="startStopwatch()">▶️ Старт</button>
+                <button class="btn btn-active" id="stopwatchPauseBtn" onclick="pauseStopwatch()" style="display: none;">⏸️ Пауза</button>
+                <button class="btn btn-completed" id="stopwatchResetBtn" onclick="resetStopwatch()">⏹️ Сброс</button>
+                <button class="btn btn-active" id="stopwatchLapBtn" onclick="recordLap()" style="display: none;">➕ Круг</button>
+            </div>
+            
+            <div class="laps" id="lapsContainer">
+                <div class="empty-state">
+                    🏁 Нет кругов. Нажмите "Круг" во время работы секундомера!
+                </div>
+            </div>
+            
+            <div class="settings">
+                <h3>Настройки секундомера</h3>
+                <div class="settings-group">
+                    <label>Звук при записи круга:</label>
+                    <input type="checkbox" id="stopwatchSound" checked>
+                </div>
+                <div class="settings-group">
+                    <label>Вибрация при записи круга:</label>
+                    <input type="checkbox" id="stopwatchVibration" checked>
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель Истории -->
+        <div class="panel" id="history-panel">
+            <h3 style="text-align: center; margin-bottom: 16px;">История сессий</h3>
+            
+            <div class="history-actions">
+                <button class="btn btn-secondary" onclick="clearHistory()">🗑️ Очистить всю историю</button>
+                <button class="btn btn-secondary" onclick="exportHistory()">📤 Экспорт в JSON</button>
+            </div>
+            
+            <div class="history" id="historyContainer">
+                <div class="empty-state">
+                    📚 История пуста. Используйте таймер или секундомер!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные для Таймера
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerRunning = false;
+        let timerPaused = false;
+        let timerSoundEnabled = true;
+        let timerVibrationEnabled = true;
+        let timerAutoReset = false;
+
+        // Глобальные переменные для Секундомера
+        let stopwatchInterval = null;
+        let stopwatchStartTime = 0;
+        let stopwatchElapsedTime = 0;
+        let stopwatchRunning = false;
+        let stopwatchPaused = false;
+        let lapCounter = 0;
+        let stopwatchSoundEnabled = true;
+        let stopwatchVibrationEnabled = true;
+
+        // Глобальные переменные для Истории
+        let history = [];
+
+        // Аудио для оповещений
+        const alarmSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU' + 'Y'.repeat(1000)); // Заглушка
+        // В реальном приложении здесь был бы настоящий звуковой файл
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Устанавливаем тёмную тему по умолчанию
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('timerTheme', 'dark');
+            
+            // Загружаем настройки и историю
+            loadSettings();
+            loadHistory();
+            
+            // Обновляем отображение
+            updateTimerDisplay();
+            updateStopwatchDisplay();
+            renderHistory();
+            
+            // Добавляем обработчики
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // Обработчики для чекбоксов
+            document.getElementById('timerSound').addEventListener('change', function() {
+                timerSoundEnabled = this.checked;
+                saveSettings();
+            });
+            document.getElementById('timerVibration').addEventListener('change', function() {
+                timerVibrationEnabled = this.checked;
+                saveSettings();
+            });
+            document.getElementById('timerAutoReset').addEventListener('change', function() {
+                timerAutoReset = this.checked;
+                saveSettings();
+            });
+            document.getElementById('stopwatchSound').addEventListener('change', function() {
+                stopwatchSoundEnabled = this.checked;
+                saveSettings();
+            });
+            document.getElementById('stopwatchVibration').addEventListener('change', function() {
+                stopwatchVibrationEnabled = this.checked;
+                saveSettings();
+            });
+            
+            // Обработчики для ввода времени
+            document.getElementById('timerHours').addEventListener('change', validateTimerInput);
+            document.getElementById('timerMinutes').addEventListener('change', validateTimerInput);
+            document.getElementById('timerSeconds').addEventListener('change', validateTimerInput);
+        });
+
+        // Переключение темы
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('timerTheme', newTheme);
+        }
+
+        // Переключение вкладок
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabName = this.getAttribute('data-tab');
+                document.getElementById(`${tabName}-panel`).classList.add('active');
+            });
+        });
+
+        // Таймер: Валидация ввода
+        function validateTimerInput() {
+            const hours = document.getElementById('timerHours');
+            const minutes = document.getElementById('timerMinutes');
+            const seconds = document.getElementById('timerSeconds');
+            
+            hours.value = Math.max(0, Math.min(99, parseInt(hours.value) || 0));
+            minutes.value = Math.max(0, Math.min(59, parseInt(minutes.value) || 0));
+            seconds.value = Math.max(0, Math.min(59, parseInt(seconds.value) || 0));
+        }
+
+        // Таймер: Обновление дисплея
+        function updateTimerDisplay() {
+            const hours = Math.floor(timerSeconds / 3600);
+            const minutes = Math.floor((timerSeconds % 3600) / 60);
+            const seconds = timerSeconds % 60;
+            
+            document.getElementById('timerDisplay').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Таймер: Старт
+        function startTimer() {
+            if (timerRunning) return;
+            
+            // Если таймер на паузе, продолжаем с текущего времени
+            if (timerPaused) {
+                timerPaused = false;
+            } else {
+                // Иначе устанавливаем новое время
+                const hours = parseInt(document.getElementById('timerHours').value) || 0;
+                const minutes = parseInt(document.getElementById('timerMinutes').value) || 0;
+                const seconds = parseInt(document.getElementById('timerSeconds').value) || 0;
+                timerSeconds = hours * 3600 + minutes * 60 + seconds;
+                
+                if (timerSeconds <= 0) {
+                    alert('Пожалуйста, установите время больше 0');
+                    return;
+                }
+            }
+            
+            timerRunning = true;
+            timerPaused = false;
+            
+            // Обновляем интерфейс
+            document.getElementById('timerStartBtn').style.display = 'none';
+            document.getElementById('timerPauseBtn').style.display = 'inline-flex';
+            document.getElementById('timerResetBtn').style.display = 'inline-flex';
+            
+            // Запускаем интервал
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerRunning = false;
+                    timerPaused = false;
+                    
+                    // Обновляем интерфейс
+                    document.getElementById('timerStartBtn').style.display = 'inline-flex';
+                    document.getElementById('timerPauseBtn').style.display = 'none';
+                    document.getElementById('timerResetBtn').style.display = 'inline-flex';
+                    
+                    // Оповещение
+                    if (timerSoundEnabled) {
+                        playSound();
+                    }
+                    if (timerVibrationEnabled && navigator.vibrate) {
+                        navigator.vibrate([500, 200, 500]);
+                    }
+                    
+                    // Сохраняем в историю
+                    addToHistory('timer', {
+                        duration: parseInt(document.getElementById('timerHours').value) * 3600 + 
+                                 parseInt(document.getElementById('timerMinutes').value) * 60 + 
+                                 parseInt(document.getElementById('timerSeconds').value),
+                        completed: true
+                    });
+                    
+                    // Автоматический сброс
+                    if (timerAutoReset) {
+                        resetTimer();
+                    } else {
+                        document.getElementById('timerDisplay').textContent = '⏰ Завершено!';
+                    }
+                }
+            }, 1000);
+        }
+
+        // Таймер: Пауза
+        function pauseTimer() {
+            if (!timerRunning) return;
+            
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerPaused = true;
+            
+            // Обновляем интерфейс
+            document.getElementById('timerStartBtn').style.display = 'inline-flex';
+            document.getElementById('timerPauseBtn').style.display = 'none';
+        }
+
+        // Таймер: Сброс
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerPaused = false;
+            timerSeconds = 0;
+            
+            // Обновляем интерфейс
+            document.getElementById('timerStartBtn').style.display = 'inline-flex';
+            document.getElementById('timerPauseBtn').style.display = 'none';
+            document.getElementById('timerResetBtn').style.display = 'inline-flex';
+            
+            updateTimerDisplay();
+        }
+
+        // Секундомер: Обновление дисплея
+        function updateStopwatchDisplay() {
+            const totalSeconds = Math.floor(stopwatchElapsedTime / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const milliseconds = Math.floor((stopwatchElapsedTime % 1000) / 10);
+            
+            document.getElementById('stopwatchDisplay').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+        }
+
+        // Секундомер: Старт
+        function startStopwatch() {
+            if (stopwatchRunning) return;
+            
+            // Если на паузе, продолжаем
+            if (stopwatchPaused) {
+                stopwatchStartTime = Date.now() - stopwatchElapsedTime;
+                stopwatchPaused = false;
+            } else {
+                // Иначе начинаем с нуля
+                stopwatchStartTime = Date.now();
+                stopwatchElapsedTime = 0;
+                lapCounter = 0;
+                document.getElementById('lapsContainer').innerHTML = '<div class="empty-state">🏁 Нет кругов. Нажмите "Круг" во время работы секундомера!</div>';
+            }
+            
+            stopwatchRunning = true;
+            stopwatchPaused = false;
+            
+            // Обновляем интерфейс
+            document.getElementById('stopwatchStartBtn').style.display = 'none';
+            document.getElementById('stopwatchPauseBtn').style.display = 'inline-flex';
+            document.getElementById('stopwatchResetBtn').style.display = 'inline-flex';
+            document.getElementById('stopwatchLapBtn').style.display = 'inline-flex';
+            
+            // Запускаем интервал
+            stopwatchInterval = setInterval(() => {
+                stopwatchElapsedTime = Date.now() - stopwatchStartTime;
+                updateStopwatchDisplay();
+            }, 10);
+        }
+
+        // Секундомер: Пауза
+        function pauseStopwatch() {
+            if (!stopwatchRunning) return;
+            
+            clearInterval(stopwatchInterval);
+            stopwatchRunning = false;
+            stopwatchPaused = true;
+            
+            // Обновляем интерфейс
+            document.getElementById('stopwatchStartBtn').style.display = 'inline-flex';
+            document.getElementById('stopwatchPauseBtn').style.display = 'none';
+            document.getElementById('stopwatchLapBtn').style.display = 'none';
+        }
+
+        // Секундомер: Сброс
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchRunning = false;
+            stopwatchPaused = false;
+            stopwatchElapsedTime = 0;
+            lapCounter = 0;
+            
+            // Обновляем интерфейс
+            document.getElementById('stopwatchStartBtn').style.display = 'inline-flex';
+            document.getElementById('stopwatchPauseBtn').style.display = 'none';
+            document.getElementById('stopwatchResetBtn').style.display = 'inline-flex';
+            document.getElementById('stopwatchLapBtn').style.display = 'none';
+            
+            updateStopwatchDisplay();
+            document.getElementById('lapsContainer').innerHTML = '<div class="empty-state">🏁 Нет кругов. Нажмите "Круг" во время работы секундомера!</div>';
+        }
+
+        // Секундомер: Запись круга
+        function recordLap() {
+            if (!stopwatchRunning) return;
+            
+            lapCounter++;
+            const lapTime = stopwatchElapsedTime;
+            
+            // Форматируем время круга
+            const totalSeconds = Math.floor(lapTime / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const milliseconds = Math.floor((lapTime % 1000) / 10);
+            
+            const formattedTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+            
+            // Добавляем круг в интерфейс
+            const lapsContainer = document.getElementById('lapsContainer');
+            if (lapsContainer.innerHTML.includes('empty-state')) {
+                lapsContainer.innerHTML = '';
+            }
+            
+            const lapElement = document.createElement('div');
+            lapElement.className = 'lap-item';
+            lapElement.innerHTML = `
+                <span class="lap-number">${lapCounter}</span>
+                <span>${formattedTime}</span>
+            `;
+            lapsContainer.prepend(lapElement);
+            
+            // Оповещение
+            if (stopwatchSoundEnabled) {
+                playSound();
+            }
+            if (stopwatchVibrationEnabled && navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+        }
+
+        // Воспроизведение звука
+        function playSound() {
+            try {
+                // Создаем простой звуковой сигнал
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.01);
+                gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('AudioContext не поддерживается или заблокирован');
+                // Fallback: попробуем воспроизвести заглушку
+                const sound = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');
+                sound.volume = 0.3;
+                sound.play().catch(e => console.log('Звук не воспроизведен:', e));
+            }
+        }
+
+        // Добавление в историю
+        function addToHistory(type, data) {
+            const record = {
+                id: Date.now(),
+                type: type,
+                data: data,
+                timestamp: new Date().toISOString()
+            };
+            
+            history.unshift(record); // Добавляем в начало
+            if (history.length > 100) {
+                history.pop(); // Ограничиваем историю 100 записями
+            }
+            
+            saveHistory();
+            renderHistory();
+        }
+
+        // Отображение истории
+        function renderHistory() {
+            const historyContainer = document.getElementById('historyContainer');
+            
+            if (history.length === 0) {
+                historyContainer.innerHTML = '<div class="empty-state">📚 История пуста. Используйте таймер или секундомер!</div>';
+                return;
+            }
+            
+            historyContainer.innerHTML = '';
+            history.forEach(record => {
+                const item = document.createElement('div');
+                item.className = `history-item ${record.type}`;
+                
+                let title, details;
+                
+                if (record.type === 'timer') {
+                    const hours = Math.floor(record.data.duration / 3600);
+                    const minutes = Math.floor((record.data.duration % 3600) / 60);
+                    const seconds = record.data.duration % 60;
+                    const timeString = `${hours > 0 ? hours + 'ч ' : ''}${minutes > 0 ? minutes + 'м ' : ''}${seconds}с`;
+                    
+                    title = '⏲️ Таймер';
+                    details = `${timeString} ${record.data.completed ? '✅ Завершен' : '⏹️ Остановлен'}`;
+                } else if (record.type === 'stopwatch') {
+                    title = '⏱️ Секундомер';
+                    details = `${record.data.lapsCount || 0} кругов, ${formatStopwatchTime(record.data.duration)}`;
+                }
+                
+                const date = new Date(record.timestamp);
+                const dateString = date.toLocaleString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                item.innerHTML = `
+                    <div>
+                        <div style="font-weight: bold;">${title}</div>
+                        <div style="font-size: 0.9em; color: var(--text-secondary);">${details}</div>
+                    </div>
+                    <div style="text-align: right; font-size: 0.8em; color: var(--text-secondary);">${dateString}</div>
+                `;
+                
+                historyContainer.appendChild(item);
+            });
+        }
+
+        // Форматирование времени секундомера
+        function formatStopwatchTime(ms) {
+            if (!ms) return '00:00:00.00';
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const milliseconds = Math.floor((ms % 1000) / 10);
+            
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+        }
+
+        // Очистка истории
+        function clearHistory() {
+            if (confirm('Вы уверены, что хотите очистить всю историю? Это действие нельзя отменить.')) {
+                history = [];
+                saveHistory();
+                renderHistory();
+            }
+        }
+
+        // Экспорт истории
+        function exportHistory() {
+            const data = {
+                history: history,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'timer_history_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Работа с настройками
+        function saveSettings() {
+            const settings = {
+                timerSound: timerSoundEnabled,
+                timerVibration: timerVibrationEnabled,
+                timerAutoReset: timerAutoReset,
+                stopwatchSound: stopwatchSoundEnabled,
+                stopwatchVibration: stopwatchVibrationEnabled
+            };
+            localStorage.setItem('timerSettings', JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('timerSettings');
+            if (savedSettings) {
+                try {
+                    const settings = JSON.parse(savedSettings);
+                    timerSoundEnabled = settings.timerSound !== false;
+                    timerVibrationEnabled = settings.timerVibration !== false;
+                    timerAutoReset = settings.timerAutoReset === true;
+                    stopwatchSoundEnabled = settings.stopwatchSound !== false;
+                    stopwatchVibrationEnabled = settings.stopwatchVibration !== false;
+                    
+                    document.getElementById('timerSound').checked = timerSoundEnabled;
+                    document.getElementById('timerVibration').checked = timerVibrationEnabled;
+                    document.getElementById('timerAutoReset').checked = timerAutoReset;
+                    document.getElementById('stopwatchSound').checked = stopwatchSoundEnabled;
+                    document.getElementById('stopwatchVibration').checked = stopwatchVibrationEnabled;
+                } catch (e) {
+                    console.error('Ошибка при загрузке настроек:', e);
+                }
+            }
+        }
+
+        // Работа с историей
+        function saveHistory() {
+            localStorage.setItem('timerHistory', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const savedHistory = localStorage.getItem('timerHistory');
+            if (savedHistory) {
+                try {
+                    history = JSON.parse(savedHistory);
+                } catch (e) {
+                    console.error('Ошибка при загрузке истории:', e);
+                    history = [];
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Продвинутый Калькулятор</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --text-primary: #ffffff;
+            --btn-default: #2d2d2d;
+            --btn-hover: #3d3d3d;
+            --btn-function: #37474f;
+            --btn-operator: #5d4037;
+            --btn-equals: #388e3c;
+            --btn-clear: #c62828;
+            --btn-advanced: #4a148c;
+            --panel: #2d2d2d;
+            --border: #444444;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #333333;
+            --btn-default: #e0e0e0;
+            --btn-hover: #d0d0d0;
+            --btn-function: #bbdefb;
+            --btn-operator: #ffcc80;
+            --btn-equals: #81c784;
+            --btn-clear: #ef9a9a;
+            --btn-advanced: #b39ddb;
+            --panel: #eeeeee;
+            --border: #dddddd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 12px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 100%;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 1.3em;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .theme-toggle {
+            background: var(--btn-advanced);
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--btn-hover);
+        }
+
+        .display {
+            width: 100%;
+            height: 60px;
+            font-size: 1.8em;
+            text-align: right;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            color: var(--text-primary);
+            transition: all 0.3s;
+            font-family: monospace;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 12px;
+            background: var(--panel);
+            border-radius: 12px;
+            overflow: hidden;
+            gap: 2px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px 4px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            background: var(--panel);
+            border: none;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            font-size: 0.9em;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .tab.active {
+            background: var(--btn-advanced);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--btn-hover);
+        }
+
+        .panel {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .panel.active {
+            display: grid;
+        }
+
+        button {
+            height: 52px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: var(--btn-default);
+            color: var(--text-primary);
+            transition: all 0.2s;
+            font-weight: 500;
+            padding: 0 4px;
+        }
+
+        button:hover {
+            background: var(--btn-hover);
+            transform: translateY(-1px);
+        }
+
+        .function { background: var(--btn-function); }
+        .operator { background: var(--btn-operator); color: var(--text-primary); }
+        .equals { background: var(--btn-equals); color: white; font-weight: bold; }
+        .clear { background: var(--btn-clear); color: white; }
+        .advanced { background: var(--btn-advanced); color: white; }
+
+        /* Увеличиваем кнопки в научной, графике и переменных */
+        #scientific-panel button,
+        #graph-panel button,
+        #variables-panel button {
+            height: 52px;
+            font-size: 1.1em;
+        }
+
+        .history-panel {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 12px;
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            font-size: 0.9em;
+        }
+
+        .history-item {
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: var(--btn-advanced);
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 12px;
+            font-size: 1em;
+        }
+
+        .export-btn:hover {
+            background: var(--btn-hover);
+        }
+
+        .graph-container {
+            width: 100%;
+            height: 180px;
+            background: var(--panel);
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .variables-panel {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .variable-item {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .variable-name {
+            font-weight: bold;
+            min-width: 30px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.1em;
+            }
+            
+            .display {
+                height: 50px;
+                font-size: 1.5em;
+            }
+            
+            button {
+                height: 48px;
+                font-size: 1em;
+                padding: 0 2px;
+            }
+            
+            .tab {
+                font-size: 0.8em;
+                padding: 8px 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Продвинутый Калькулятор</h1>
+            <button class="theme-toggle" id="themeToggle">🌓</button>
+        </div>
+
+        <input type="text" class="display" id="display" placeholder="0" readonly inputmode="none"
+               aria-label="Дисплей калькулятора" autocomplete="off" spellcheck="false">
+
+        <div class="tabs">
+            <button class="tab active" data-tab="basic">🔢 Основной</button>
+            <button class="tab" data-tab="scientific">🧪 Научный</button>
+            <button class="tab" data-tab="graph">📈 График</button>
+            <button class="tab" data-tab="variables">💾 Переменные</button>
+        </div>
+
+        <!-- Основная панель -->
+        <div class="panel active" id="basic-panel">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="clear" onclick="backspace()">⌫</button>
+            <button class="function" onclick="appendToDisplay('%')">%</button>
+            <button class="operator" onclick="appendToDisplay('/')">/</button>
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button class="operator" onclick="appendToDisplay('*')">*</button>
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button class="operator" onclick="appendToDisplay('-')">-</button>
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button class="operator" onclick="appendToDisplay('+')">+</button>
+            <button onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+            <button class="equals" onclick="calculate()" style="grid-column: span 2">=</button>
+        </div>
+
+        <!-- Научная панель -->
+        <div class="panel" id="scientific-panel">
+            <button class="function" onclick="appendToDisplay('sin(')">sin</button>
+            <button class="function" onclick="appendToDisplay('cos(')">cos</button>
+            <button class="function" onclick="appendToDisplay('tan(')">tan</button>
+            <button class="operator" onclick="appendToDisplay('^')">^</button>
+            <button class="function" onclick="appendToDisplay('log(')">log</button>
+            <button class="function" onclick="appendToDisplay('ln(')">ln</button>
+            <button class="function" onclick="appendToDisplay('sqrt(')">√</button>
+            <button class="function" onclick="appendToDisplay('(')">(</button>
+            <button class="function" onclick="appendToDisplay('asin(')">asin</button>
+            <button class="function" onclick="appendToDisplay('acos(')">acos</button>
+            <button class="function" onclick="appendToDisplay('atan(')">atan</button>
+            <button class="function" onclick="appendToDisplay(')')">)</button>
+            <button class="function" onclick="appendToDisplay('pi')">π</button>
+            <button class="function" onclick="appendToDisplay('e')">e</button>
+            <button class="function" onclick="appendToDisplay('abs(')">|x|</button>
+            <button class="clear" onclick="clearMemory()">MC</button>
+            <button class="function" onclick="memoryRecall()">MR</button>
+            <button class="function" onclick="memoryMinus()">M-</button>
+            <button class="function" onclick="memoryPlus()">M+</button>
+            <button class="function" onclick="factorial()">x!</button>
+            <button class="function" onclick="appendToDisplay(',')">,</button>
+        </div>
+
+        <!-- График панель -->
+        <div class="panel" id="graph-panel">
+            <input type="text" id="functionInput" placeholder="Функция, например: x^2">
+            <button class="advanced" onclick="plotFunction()">Построить график</button>
+            <div class="graph-container">
+                <canvas id="graphCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Переменные панель -->
+        <div class="panel" id="variables-panel">
+            <div class="variables-panel" id="variablesList">
+                <!-- Переменные будут добавляться здесь -->
+            </div>
+            <input type="text" id="variableName" placeholder="Имя переменной">
+            <input type="text" id="variableValue" placeholder="Значение">
+            <button class="advanced" onclick="addVariable()">Добавить переменную</button>
+        </div>
+
+        <!-- История -->
+        <div class="history-panel">
+            <h3 style="margin-bottom: 8px; font-size: 1em;">История</h3>
+            <div id="historyList">
+                <!-- История будет добавляться здесь -->
+            </div>
+        </div>
+
+        <!-- Только кнопка экспорта -->
+        <button class="export-btn" onclick="exportCalculations()">📤 Экспорт в JSON</button>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let memory = 0;
+        let variables = {};
+        let history = [];
+        let graphCtx = null;
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Устанавливаем тёмную тему по умолчанию
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('calculatorTheme', 'dark');
+            
+            // Загрузка истории и переменных
+            loadFromStorage();
+            
+            // Инициализация графика
+            const canvas = document.getElementById('graphCanvas');
+            if (canvas) {
+                graphCtx = canvas.getContext('2d');
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+            }
+            
+            // Поддержка клавиатуры
+            document.addEventListener('keydown', handleKeyboard);
+        });
+
+        // Переключение темы
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('calculatorTheme', newTheme);
+        });
+
+        // Переключение вкладок
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabName = this.getAttribute('data-tab');
+                document.getElementById(`${tabName}-panel`).classList.add('active');
+            });
+        });
+
+        // Основные функции калькулятора
+        function appendToDisplay(value) {
+            const display = document.getElementById('display');
+            if (display.value === 'Ошибка') display.value = '';
+            if (value === ',') value = '.';
+            if (display.value === '0' && value !== '.') {
+                display.value = value;
+            } else {
+                display.value += value;
+            }
+        }
+
+        function clearDisplay() {
+            document.getElementById('display').value = '';
+        }
+
+        function backspace() {
+            const display = document.getElementById('display');
+            if (display.value === 'Ошибка') { clearDisplay(); return; }
+            display.value = display.value.slice(0, -1);
+        }
+
+        // Приводим выражение к безопасному виду: знаки с кнопок/раскладок и запятая →
+        // программные символы, висящие в конце операторы и пустые скобки убираем,
+        // скобки балансируем.
+        function normalizeExpression(text) {
+            let s = String(text == null ? '' : text);
+            s = s.replace(/[×∗∙·＊]/g, '*').replace(/[÷∕／]/g, '/')
+                 .replace(/[−–—－]/g, '-').replace(/[，,]/g, '.')
+                 .replace(/＋/g, '+').replace(/（/g, '(').replace(/）/g, ')')
+                 .replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+                 .replace(/\s+/g, '');
+            let prev;
+            do {
+                prev = s;
+                s = s.replace(/\(\)/g, '');
+                // висящие в конце операторы/точка/процент (например, «8×» перед «=»)
+                s = s.replace(/[+\-*/^%.]+$/, '');
+            } while (s !== prev);
+            let out = '', depth = 0;
+            for (let i = 0; i < s.length; i++) {
+                const c = s.charAt(i);
+                if (c === '(') { depth++; out += c; }
+                else if (c === ')') { if (depth > 0) { depth--; out += c; } }
+                else out += c;
+            }
+            out += ')'.repeat(depth);
+            return out.replace(/[+\-*/^%]+$/, '');
+        }
+
+        // Вычисляем выражение на дисплее (с подстановкой переменных, pi, e и функций).
+        function evaluateDisplay(text) {
+            const display = document.getElementById('display');
+            const raw = (text == null ? display.value : text);
+            let expression = normalizeExpression(raw);
+            if (!expression) return null;
+
+            expression = expression.replace(/\^/g, '**');
+            expression = expression.replace(/\bpi\b/g, 'Math.PI').replace(/\be\b/g, 'Math.E');
+
+            // Функции заменяем по границе слова, чтобы asin( не превратился в aMath.sin(
+            const funcs = [
+                ['sin', 'Math.sin'], ['cos', 'Math.cos'], ['tan', 'Math.tan'],
+                ['asin', 'Math.asin'], ['acos', 'Math.acos'], ['atan', 'Math.atan'],
+                ['log', 'Math.log10'], ['ln', 'Math.log'], ['sqrt', 'Math.sqrt'], ['abs', 'Math.abs']
+            ];
+            funcs.forEach(function (pair) {
+                expression = expression.replace(new RegExp('\\b' + pair[0] + '\\(', 'g'), pair[1] + '(');
+            });
+
+            // Обработка переменных
+            for (let varName in variables) {
+                if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(varName)) continue;
+                const regex = new RegExp(`\\b${varName}\\b`, 'g');
+                expression = expression.replace(regex, '(' + variables[varName] + ')');
+            }
+
+            if (!/^[0-9A-Za-z_+\-*/().,%\s]+$/.test(expression)) throw new Error('bad expression');
+            let result = Function('"use strict"; return (' + expression + ');')();
+            if (typeof result !== 'number' || !isFinite(result)) throw new Error('bad result');
+            if (!Number.isInteger(result)) {
+                result = Math.round(result * 100000000) / 100000000;
+            }
+            return result;
+        }
+
+        function calculate() {
+            const display = document.getElementById('display');
+            try {
+                const source = display.value;
+                const result = evaluateDisplay(source);
+                if (result === null) return;
+                addToHistory(source, result);
+                display.value = result;
+                saveToStorage();
+            } catch (error) {
+                display.value = 'Ошибка';
+                setTimeout(() => {
+                    if (document.getElementById('display').value === 'Ошибка') {
+                        clearDisplay();
+                    }
+                }, 2000);
+            }
+        }
+
+        // Научные функции
+        function factorial() {
+            const display = document.getElementById('display');
+            try {
+                let n = evaluateDisplay();
+                if (n === null) return;
+                if (n < 0 || !Number.isInteger(n) || n > 170) {
+                    display.value = 'Ошибка';
+                    return;
+                }
+                let result = 1;
+                for (let i = 2; i <= n; i++) {
+                    result *= i;
+                }
+                addToHistory(`${n}!`, result);
+                display.value = result;
+                saveToStorage();
+            } catch {
+                display.value = 'Ошибка';
+            }
+        }
+
+        // Память
+        function memoryPlus() {
+            try {
+                const v = evaluateDisplay();
+                if (v !== null) memory += v;
+            } catch {
+                // Игнорировать ошибки
+            }
+        }
+
+        function memoryMinus() {
+            try {
+                const v = evaluateDisplay();
+                if (v !== null) memory -= v;
+            } catch {
+                // Игнорировать ошибки
+            }
+        }
+
+        function memoryRecall() {
+            document.getElementById('display').value = memory;
+        }
+
+        function clearMemory() {
+            memory = 0;
+        }
+
+        // Переменные
+        function addVariable() {
+            const nameInput = document.getElementById('variableName');
+            const valueInput = document.getElementById('variableValue');
+            const name = nameInput.value.trim();
+            const value = valueInput.value.trim();
+            
+            if (name && value) {
+                try {
+                    const evaluatedValue = eval(value.replace(/×/g, '*').replace(/÷/g, '/').replace(/\^/g, '**'));
+                    variables[name] = evaluatedValue;
+                    updateVariablesList();
+                    saveToStorage();
+                    nameInput.value = '';
+                    valueInput.value = '';
+                } catch {
+                    alert('Ошибка в значении');
+                }
+            }
+        }
+
+        function updateVariablesList() {
+            const variablesList = document.getElementById('variablesList');
+            variablesList.innerHTML = '';
+            
+            for (let name in variables) {
+                const div = document.createElement('div');
+                div.className = 'variable-item';
+                div.innerHTML = `
+                    <span class="variable-name">${name}:</span>
+                    <span>${variables[name]}</span>
+                    <button onclick="deleteVariable('${name}')" style="background: var(--btn-clear); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7em;">×</button>
+                `;
+                variablesList.appendChild(div);
+            }
+        }
+
+        function deleteVariable(name) {
+            delete variables[name];
+            updateVariablesList();
+            saveToStorage();
+        }
+
+        // История
+        function addToHistory(expression, result) {
+            history.push({ expression, result, timestamp: new Date().toLocaleTimeString() });
+            if (history.length > 50) {
+                history.shift();
+            }
+            updateHistoryList();
+        }
+
+        function updateHistoryList() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            history.slice().reverse().forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <span>${item.expression}</span>
+                    <span>= ${item.result}</span>
+                `;
+                div.addEventListener('click', function() {
+                    document.getElementById('display').value = item.result;
+                });
+                historyList.appendChild(div);
+            });
+        }
+
+        // Графики
+        function resizeCanvas() {
+            const canvas = document.getElementById('graphCanvas');
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        function plotFunction() {
+            if (!graphCtx) return;
+            
+            const funcInput = document.getElementById('functionInput').value;
+            if (!funcInput) return;
+            
+            try {
+                // Очистка холста
+                graphCtx.clearRect(0, 0, graphCtx.canvas.width, graphCtx.canvas.height);
+                
+                // Настройка стилей
+                graphCtx.strokeStyle = '#333';
+                graphCtx.lineWidth = 2;
+                graphCtx.font = '10px Arial';
+                
+                // Параметры графика
+                const width = graphCtx.canvas.width;
+                const height = graphCtx.canvas.height;
+                const xMin = -10;
+                const xMax = 10;
+                const yMin = -10;
+                const yMax = 10;
+                
+                // Масштабирование
+                const xScale = width / (xMax - xMin);
+                const yScale = height / (yMax - yMin);
+                
+                // Рисование осей
+                graphCtx.beginPath();
+                graphCtx.moveTo(0, height - (0 - yMin) * yScale);
+                graphCtx.lineTo(width, height - (0 - yMin) * yScale);
+                graphCtx.moveTo((0 - xMin) * xScale, 0);
+                graphCtx.lineTo((0 - xMin) * xScale, height);
+                graphCtx.strokeStyle = '#888';
+                graphCtx.stroke();
+                
+                // Создание функции
+                let funcStr = funcInput
+                    .replace(/x/g, 'x')
+                    .replace(/\^/g, '**')
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/abs\(/g, 'Math.abs(')
+                    .replace(/pi/g, 'Math.PI')
+                    .replace(/e/g, 'Math.E');
+                
+                const func = new Function('x', `return ${funcStr};`);
+                
+                // Рисование графика
+                graphCtx.beginPath();
+                let firstPoint = true;
+                
+                for (let i = 0; i < width; i++) {
+                    const x = xMin + (i / width) * (xMax - xMin);
+                    try {
+                        const y = func(x);
+                        if (isFinite(y)) {
+                            const canvasX = i;
+                            const canvasY = height - (y - yMin) * yScale;
+                            
+                            if (firstPoint) {
+                                graphCtx.moveTo(canvasX, canvasY);
+                                firstPoint = false;
+                            } else {
+                                graphCtx.lineTo(canvasX, canvasY);
+                            }
+                        } else {
+                            firstPoint = true;
+                        }
+                    } catch {
+                        firstPoint = true;
+                    }
+                }
+                
+                graphCtx.strokeStyle = '#2196F3';
+                graphCtx.stroke();
+                
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+            }
+        }
+
+        // Экспорт
+        function exportCalculations() {
+            const data = {
+                history: history,
+                variables: variables,
+                timestamp: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'calculator_data_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Работа с localStorage
+        function saveToStorage() {
+            localStorage.setItem('calculatorHistory', JSON.stringify(history));
+            localStorage.setItem('calculatorVariables', JSON.stringify(variables));
+        }
+
+        function loadFromStorage() {
+            const savedHistory = localStorage.getItem('calculatorHistory');
+            const savedVariables = localStorage.getItem('calculatorVariables');
+            
+            if (savedHistory) {
+                history = JSON.parse(savedHistory);
+                updateHistoryList();
+            }
+            
+            if (savedVariables) {
+                variables = JSON.parse(savedVariables);
+                updateVariablesList();
+            }
+        }
+
+        // Поддержка клавиатуры.
+        // Цифровой блок определяется по физическому e.code, e.location === 3 и e.keyCode
+        // (96–111, а при NumLock off — навигационные коды), поэтому работает при любой
+        // раскладке и любом состоянии NumLock. Обычные клавиши — по символу e.key с
+        // запасным разбором по e.code. «,» на цифровом блоке = десятичная точка.
+        function mapKey(e) {
+            const k = (typeof e.key === 'string') ? e.key : '';
+            const code = (typeof e.code === 'string') ? e.code : '';
+            const kc = e.keyCode || e.which || 0;
+            const loc = e.location || 0;
+
+            const NUMPAD_BY_CODE = {
+                Numpad0: '0', Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad4: '4',
+                Numpad5: '5', Numpad6: '6', Numpad7: '7', Numpad8: '8', Numpad9: '9',
+                NumpadMultiply: '*', NumpadAdd: '+', NumpadSubtract: '-', NumpadDivide: '/',
+                NumpadDecimal: '.', NumpadComma: '.', NumpadEqual: '=', NumpadEnter: '=',
+                'Numpad*': '*', 'Numpad+': '+', 'Numpad-': '-', 'Numpad/': '/', 'Numpad.': '.'
+            };
+            const NUMPAD_BY_KEYCODE = {
+                96: '0', 97: '1', 98: '2', 99: '3', 100: '4', 101: '5', 102: '6', 103: '7', 104: '8', 105: '9',
+                106: '*', 107: '+', 109: '-', 110: '.', 111: '/', 13: '=',
+                45: '0', 35: '1', 40: '2', 34: '3', 37: '4', 12: '5', 39: '6', 36: '7', 38: '8', 33: '9', 46: '.'
+            };
+            const SYMBOLS = {
+                '×': '*', '∗': '*', '∙': '*', '·': '*', '＊': '*',
+                '÷': '/', '∕': '/', '／': '/',
+                '−': '-', '–': '-', '—': '-', '－': '-',
+                '＋': '+', '＝': '=', '（': '(', '）': ')',
+                '．': '.', '。': '.', '，': '.', ',': '.', ':': '/',
+                '０': '0', '１': '1', '２': '2', '３': '3', '４': '4',
+                '５': '5', '６': '6', '７': '7', '８': '8', '９': '9'
+            };
+            const fromChar = function (ch) {
+                if (SYMBOLS[ch]) ch = SYMBOLS[ch];
+                if (ch >= '0' && ch <= '9') return ch;
+                if ('+-*/().^%'.includes(ch)) return ch;
+                return null;
+            };
+
+            const isNumpad = code.indexOf('Numpad') === 0 || loc === 3 || (kc >= 96 && kc <= 111);
+            if (isNumpad) {
+                if (NUMPAD_BY_CODE[code]) return NUMPAD_BY_CODE[code];
+                if (NUMPAD_BY_KEYCODE[kc]) return NUMPAD_BY_KEYCODE[kc];
+                if (k.length === 1) { const a = fromChar(k); if (a) return a; }
+                if (k === 'Enter') return '=';
+                if (k === 'Backspace') return 'Backspace';
+                if (k === 'Escape') return 'Escape';
+                // иначе — разбираем как обычную клавишу ниже
+            }
+
+            if (k === 'Enter') return '=';
+            if (k === 'Backspace') return 'Backspace';
+            if (k === 'Escape') return 'Escape';
+
+            // Shift+6 в русской раскладке даёт «:», но физически это клавиша «^»
+            if (code === 'Digit6' && e.shiftKey) return '^';
+
+            if (k.length === 1) {
+                const a = fromChar(k);
+                if (a) return a;
+                if (k === 'c' || k === 'C' || k === 'с' || k === 'С') return 'Escape';
+            }
+            if (k === 'Multiply') return '*';
+            if (k === 'Divide') return '/';
+            if (k === 'Add') return '+';
+            if (k === 'Subtract') return '-';
+            if (k === 'Decimal') return '.';
+
+            if (code) {
+                const dm = /^Digit([0-9])$/.exec(code);
+                if (dm) {
+                    if (e.shiftKey) {
+                        if (dm[1] === '8') return '*';
+                        if (dm[1] === '5') return '%';
+                        if (dm[1] === '6') return '^';
+                        if (dm[1] === '9') return '(';
+                        if (dm[1] === '0') return ')';
+                        return null;
+                    }
+                    return dm[1];
+                }
+                if (code === 'Equal') return e.shiftKey ? '+' : '=';
+                if (code === 'Minus') return '-';
+                if (code === 'Slash') return '/';
+                if (code === 'Period' || code === 'Comma') return '.';
+                if (code === 'Backspace') return 'Backspace';
+                if (code === 'Escape' || code === 'Delete') return 'Escape';
+            }
+
+            if (kc >= 48 && kc <= 57) {
+                if (e.shiftKey) {
+                    const shifted = { 56: '*', 53: '%', 54: '^', 57: '(', 48: ')' };
+                    return shifted[kc] || null;
+                }
+                return String(kc - 48);
+            }
+            if (kc === 187 || kc === 61) return e.shiftKey ? '+' : '=';
+            if (kc === 189 || kc === 173) return '-';
+            if (kc === 191) return '/';
+            if (kc === 190 || kc === 188) return '.';
+            if (kc === 13) return '=';
+            if (kc === 8) return 'Backspace';
+            if (kc === 27 || kc === 46 || kc === 67) return 'Escape';
+            return null;
+        }
+
+        function handleKeyboard(e) {
+            // Не мешаем вводу в поля функции графика и переменных
+            const t = e.target;
+            if (t && t.id && t.id !== 'display' &&
+                (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+            if (e.isComposing || e.keyCode === 229) return;
+            const altGraph = (e.ctrlKey && e.altKey) ||
+                ((typeof e.getModifierState === 'function') && e.getModifierState('AltGraph'));
+            if (e.metaKey && !altGraph) return;
+            if ((e.ctrlKey || e.altKey) && !altGraph) return;
+
+            const action = mapKey(e);
+            if (action === null) return;
+            e.preventDefault();
+            if (action === '=') calculate();
+            else if (action === 'Backspace') backspace();
+            else if (action === 'Escape') clearDisplay();
+            else appendToDisplay(action);
+        }
+
+        // Диагностика клавиатуры: advanced-calculator.html?debug=1
+        if (/[?&#]debug\b/i.test(location.search + location.hash)) {
+            const box = document.createElement('pre');
+            box.id = 'key-debug';
+            box.style.cssText = 'position:fixed;left:10px;bottom:10px;max-width:92vw;margin:0;padding:8px 10px;' +
+                'background:#111;color:#9f9;font:12px/1.45 Consolas,monospace;border-radius:8px;' +
+                'white-space:pre-wrap;pointer-events:none;z-index:10;opacity:.94';
+            box.textContent = 'Нажмите клавиши…';
+            document.body.appendChild(box);
+            document.addEventListener('keydown', function (e) {
+                let nl = '';
+                try { nl = e.getModifierState ? e.getModifierState('NumLock') : ''; } catch (err) {}
+                const info = 'key=' + JSON.stringify(e.key) + '  code=' + JSON.stringify(e.code) +
+                    '  keyCode=' + e.keyCode + '  which=' + e.which + '  location=' + e.location +
+                    '  shift=' + e.shiftKey + '  NumLock=' + nl;
+                setTimeout(function () {
+                    box.textContent = info + '\nдисплей: ' + JSON.stringify(document.getElementById('display').value);
+                }, 0);
+            }, true);
+        }
+    </script>
+</body>
+</html>

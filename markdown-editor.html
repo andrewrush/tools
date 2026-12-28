@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 Markdown Редактор</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border: #444444;
+            --panel: #2d2d2d;
+            --accent: #4a86e8;
+            --accent-hover: #5a96f8;
+            --error: #f44336;
+            --success: #4caf50;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border: #dddddd;
+            --panel: #eeeeee;
+            --accent: #2962ff;
+            --accent-hover: #427bff;
+            --error: #d32f2f;
+            --success: #388e3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-hover);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            height: calc(100vh - 200px);
+            min-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .panel-header {
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            font-weight: 500;
+            font-size: 0.95em;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .toolbar button:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        textarea, .preview {
+            flex: 1;
+            padding: 16px;
+            font-size: 1em;
+            line-height: 1.6;
+            resize: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        textarea {
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+
+        .preview {
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg-primary);
+        }
+
+        /* Стили для Markdown-предпросмотра */
+        .preview h1 { font-size: 1.8em; margin: 0.67em 0; font-weight: bold; }
+        .preview h2 { font-size: 1.5em; margin: 0.83em 0; font-weight: bold; }
+        .preview h3 { font-size: 1.17em; margin: 1em 0; font-weight: bold; }
+        .preview p { margin: 1em 0; }
+        .preview ul, .preview ol { margin: 1em 0; padding-left: 2em; }
+        .preview blockquote { 
+            border-left: 4px solid var(--accent); 
+            margin: 1em 0; 
+            padding-left: 1em; 
+            color: var(--text-secondary);
+        }
+        .preview code { 
+            background: var(--bg-secondary); 
+            padding: 2px 4px; 
+            border-radius: 4px; 
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .preview pre { 
+            background: var(--bg-secondary); 
+            padding: 12px; 
+            border-radius: 6px; 
+            overflow-x: auto;
+            margin: 1em 0;
+        }
+        .preview a { 
+            color: var(--accent); 
+            text-decoration: none; 
+        }
+        .preview a:hover { 
+            text-decoration: underline; 
+        }
+        .preview table { 
+            border-collapse: collapse; 
+            width: 100%; 
+            margin: 1em 0;
+        }
+        .preview th, .preview td { 
+            border: 1px solid var(--border); 
+            padding: 8px; 
+            text-align: left;
+        }
+        .preview th { 
+            background: var(--bg-secondary);
+            font-weight: bold;
+        }
+        .preview hr { 
+            border: 0; 
+            border-top: 1px solid var(--border); 
+            margin: 2em 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--panel);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .status {
+            padding: 8px 16px;
+            background: var(--panel);
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .word-count {
+            font-weight: 500;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.95em;
+        }
+
+        .search-box button {
+            padding: 8px 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        /* Стили для светлой темы */
+        [data-theme="light"] .preview {
+            background: white;
+        }
+
+        [data-theme="light"] .preview code {
+            background: #f0f0f0;
+        }
+
+        [data-theme="light"] .preview pre {
+            background: #f8f8f8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Markdown Редактор</h1>
+            <button class="theme-toggle" id="themeToggle">🌓</button>
+        </div>
+
+        <div class="editor-container">
+            <div class="panel">
+                <div class="panel-header">
+                    <span>📝 Редактор</span>
+                    <div class="toolbar">
+                        <button onclick="insertText('**жирный**')">B</button>
+                        <button onclick="insertText('*курсив*')">I</button>
+                        <button onclick="insertText('`код`')">Код</button>
+                        <button onclick="insertText('[ссылка](url)')">Ссылка</button>
+                        <button onclick="insertText('![изображение](url)')">Картинка</button>
+                        <button onclick="insertText('\n\n## Заголовок\n\n')">H2</button>
+                        <button onclick="insertText('\n- элемент списка\n')">Список</button>
+                    </div>
+                </div>
+                <textarea id="editor" placeholder="Начните писать здесь... Поддерживается Markdown."></textarea>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span>🔍 Предпросмотр</span>
+                    <div class="toolbar">
+                        <button onclick="copyToClipboard()">Копировать HTML</button>
+                    </div>
+                </div>
+                <div class="preview" id="preview"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="saveToFile('html')">
+                📤 Экспорт в HTML
+            </button>
+            <button class="btn btn-secondary" onclick="saveToFile('txt')">
+                📤 Экспорт в TXT
+            </button>
+            <button class="btn btn-success" onclick="clearEditor()">
+                🧹 Очистить всё
+            </button>
+            <div class="status">
+                <span class="word-count" id="wordCount">Слов: 0</span> | 
+                <span id="charCount">Символов: 0</span>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Поиск в тексте...">
+            <button onclick="searchInText()">🔍 Найти</button>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentSearchIndex = -1;
+        let searchResults = [];
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Устанавливаем тёмную тему по умолчанию
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('markdownTheme', 'dark');
+            
+            // Загружаем сохранённый текст
+            loadFromStorage();
+            
+            // Обновляем предпросмотр и счётчики
+            updatePreview();
+            updateStats();
+            
+            // Добавляем обработчики событий
+            document.getElementById('editor').addEventListener('input', function() {
+                updatePreview();
+                updateStats();
+                saveToStorage();
+            });
+            
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // Обработка поиска по нажатию Enter
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchInText();
+                }
+            });
+        });
+
+        // Переключение темы
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('markdownTheme', newTheme);
+        }
+
+        // Обновление предпросмотра
+        function updatePreview() {
+            const text = document.getElementById('editor').value;
+            const preview = document.getElementById('preview');
+            
+            // Простой Markdown-парсер (базовый)
+            let html = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+                .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+                .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>')
+                .replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" style="max-width: 100%;">')
+                .replace(/^\s*\d+\.\s(.*)$/gm, '<li>$1</li>')
+                .replace(/^\s*-\s(.*)$/gm, '<li>$1</li>')
+                .replace(/((?:<li>.*<\/li>\s*)+)/g, function(match) {
+                    return '<ul>' + match + '</ul>';
+                })
+                .replace(/^-{3,}$/gm, '<hr>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^([^\s<].*)$/gm, '<p>$1</p>')
+                .replace(/<\/p><p><\/p>/g, '</p><p>')
+                .replace(/<p><\/p>/g, '')
+                .replace(/<p><h/g, '<h')
+                .replace(/<\/h(\d)><\/p>/g, '</h$1>')
+                .replace(/<p><li>/g, '<li>')
+                .replace(/<\/li><\/p>/g, '</li>')
+                .replace(/<p><ul>/g, '<ul>')
+                .replace(/<\/ul><\/p>/g, '</ul>')
+                .replace(/<p><blockquote>/g, '<blockquote>')
+                .replace(/<\/blockquote><\/p>/g, '</blockquote>')
+                .replace(/^> (.*$)/gm, '<blockquote>$1</blockquote>')
+                .replace(/\n/g, '<br>')
+                .replace(/<br><\/p>/g, '</p>')
+                .replace(/<p><br>/g, '<p>')
+                .replace(/<br><br>/g, '</p><p>')
+                .replace(/<p><\/p>/g, '');
+
+            // Обработка таблиц (простая)
+            if (html.includes('|')) {
+                html = html.replace(/\n((?:\|.*\|\n)+)/g, function(match) {
+                    let table = '<table>';
+                    let rows = match.trim().split('\n');
+                    for (let i = 0; i < rows.length; i++) {
+                        let row = rows[i];
+                        if (row.trim().startsWith('|')) {
+                            let cells = row.split('|').slice(1, -1);
+                            table += '<tr>';
+                            for (let cell of cells) {
+                                let tag = (i === 1 && /^-+:?-*$/.test(cell.trim())) ? 'th' : 'td';
+                                if (i === 1 && tag === 'th') continue; // Пропускаем разделитель
+                                table += `<${tag}>${cell.trim()}</${tag}>`;
+                            }
+                            table += '</tr>';
+                        }
+                    }
+                    table += '</table>';
+                    return table;
+                });
+            }
+
+            preview.innerHTML = html || '<p style="color: var(--text-secondary);">Предпросмотр появится здесь...</p>';
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            const text = document.getElementById('editor').value;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const chars = text.length;
+            
+            document.getElementById('wordCount').textContent = `Слов: ${words}`;
+            document.getElementById('charCount').textContent = `Символов: ${chars}`;
+        }
+
+        // Вставка текста в редактор
+        function insertText(text) {
+            const editor = document.getElementById('editor');
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const selectedText = editor.value.substring(start, end);
+            
+            let newText = text;
+            if (selectedText) {
+                // Если есть выделенный текст, оборачиваем его
+                if (text.includes('$1')) {
+                    newText = text.replace('$1', selectedText);
+                } else if (text.startsWith('**') && text.endsWith('**')) {
+                    newText = `**${selectedText}**`;
+                } else if (text.startsWith('*') && text.endsWith('*')) {
+                    newText = `*${selectedText}*`;
+                } else if (text.startsWith('`') && text.endsWith('`')) {
+                    newText = `\`${selectedText}\``;
+                } else if (text.startsWith('[') && text.includes('](') && text.endsWith(')')) {
+                    newText = `[${selectedText}](url)`;
+                }
+            }
+            
+            editor.value = editor.value.substring(0, start) + newText + editor.value.substring(end);
+            editor.focus();
+            updatePreview();
+            saveToStorage();
+        }
+
+        // Поиск в тексте
+        function searchInText() {
+            const searchText = document.getElementById('searchInput').value;
+            const editor = document.getElementById('editor');
+            
+            if (!searchText) {
+                currentSearchIndex = -1;
+                searchResults = [];
+                editor.style.border = '';
+                return;
+            }
+            
+            // Находим все вхождения
+            searchResults = [];
+            let pos = editor.value.indexOf(searchText);
+            while (pos !== -1) {
+                searchResults.push(pos);
+                pos = editor.value.indexOf(searchText, pos + 1);
+            }
+            
+            if (searchResults.length > 0) {
+                currentSearchIndex = (currentSearchIndex + 1) % searchResults.length;
+                const pos = searchResults[currentSearchIndex];
+                
+                // Прокручиваем и выделяем
+                editor.focus();
+                editor.setSelectionRange(pos, pos + searchText.length);
+                editor.style.border = '2px solid var(--success)';
+                
+                // Показываем статус
+                const status = document.querySelector('.status');
+                status.textContent = `Найдено: ${currentSearchIndex + 1} из ${searchResults.length}`;
+                status.style.color = 'var(--success)';
+            } else {
+                editor.style.border = '2px solid var(--error)';
+                const status = document.querySelector('.status');
+                status.textContent = 'Не найдено';
+                status.style.color = 'var(--error)';
+            }
+        }
+
+        // Копирование HTML в буфер обмена
+        function copyToClipboard() {
+            const preview = document.getElementById('preview');
+            const range = document.createRange();
+            range.selectNode(preview);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            
+            // Визуальная обратная связь
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Скопировано!';
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        }
+
+        // Экспорт в файл
+        function saveToFile(type) {
+            const editor = document.getElementById('editor');
+            const content = editor.value;
+            let blob, filename;
+            
+            if (type === 'html') {
+                const preview = document.getElementById('preview');
+                const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Markdown Document</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 20px; }
+        h1 { font-size: 2em; margin: 0.67em 0; }
+        h2 { font-size: 1.5em; margin: 0.83em 0; }
+        h3 { font-size: 1.17em; margin: 1em 0; }
+        p { margin: 1em 0; }
+        ul, ol { margin: 1em 0; padding-left: 2em; }
+        blockquote { border-left: 4px solid #4a86e8; margin: 1em 0; padding-left: 1em; color: #666; }
+        code { background: #f0f0f0; padding: 2px 4px; border-radius: 4px; font-family: monospace; }
+        pre { background: #f8f8f8; padding: 12px; border-radius: 6px; overflow-x: auto; }
+        a { color: #2962ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f5f5f5; }
+        hr { border: 0; border-top: 1px solid #ddd; margin: 2em 0; }
+    </style>
+</head>
+<body>
+    ${preview.innerHTML}
+</body>
+</html>`;
+                blob = new Blob([htmlContent], { type: 'text/html' });
+                filename = 'document_' + new Date().toISOString().slice(0, 10) + '.html';
+            } else {
+                blob = new Blob([content], { type: 'text/plain' });
+                filename = 'document_' + new Date().toISOString().slice(0, 10) + '.txt';
+            }
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Очистка редактора
+        function clearEditor() {
+            if (confirm('Вы уверены, что хотите очистить весь текст? Это действие нельзя отменить.')) {
+                document.getElementById('editor').value = '';
+                updatePreview();
+                updateStats();
+                saveToStorage();
+            }
+        }
+
+        // Работа с localStorage
+        function saveToStorage() {
+            localStorage.setItem('markdownContent', document.getElementById('editor').value);
+        }
+
+        function loadFromStorage() {
+            const savedContent = localStorage.getItem('markdownContent');
+            if (savedContent) {
+                document.getElementById('editor').value = savedContent;
+            }
+        }
+    </script>
+</body>
+</html>

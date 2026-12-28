@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "items": [
     {
       "id": "markdown-editor",
@@ -9,7 +9,7 @@
       "description": "Редактор с живым предпросмотром и экспортом.",
       "tags": ["markdown", "текст", "экспорт"],
       "url": "https://andrewrush.github.io/tools/markdown-editor.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/tools",
       "thumb": "https://andrewrush.github.io/assets/previews/tool-markdown-editor.jpg"
     },
     {
@@ -20,7 +20,7 @@
       "description": "Список задач с сохранением в локальном хранилище браузера.",
       "tags": ["задачи", "localStorage"],
       "url": "https://andrewrush.github.io/tools/todo-list.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/tools",
       "thumb": "https://andrewrush.github.io/assets/previews/tool-todo-list.jpg"
     },
     {
@@ -83,7 +83,7 @@
       "description": "Фильтры и базовая коррекция изображений прямо в браузере.",
       "tags": ["изображения", "фильтры"],
       "url": "https://andrewrush.github.io/tools/advanced-image-editor.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/tools",
       "thumb": "https://andrewrush.github.io/assets/previews/tool-advanced-image-editor.jpg"
     },
     {
@@ -94,7 +94,7 @@
       "description": "Запись экрана и звука через MediaRecorder: MP4 (H.264/AAC), фолбэк — WebM (VP9/Opus).",
       "tags": ["экран", "запись", "mp4"],
       "url": "https://andrewrush.github.io/games/screen-recorder.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/games",
       "thumb": "https://andrewrush.github.io/assets/previews/game-screen-recorder.jpg"
     },
     {
@@ -160,7 +160,7 @@
       "description": "Классическая «Змейка» на Canvas.",
       "tags": ["canvas", "аркада"],
       "url": "https://andrewrush.github.io/games/snake.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/games",
       "thumb": "https://andrewrush.github.io/assets/previews/game-snake.jpg"
     },
     {
@@ -171,7 +171,7 @@
       "description": "Тетрис с компьютерным помощником, оценивающим позицию.",
       "tags": ["canvas", "ии"],
       "url": "https://andrewrush.github.io/games/tetris.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/games",
       "thumb": "https://andrewrush.github.io/assets/previews/game-tetris.jpg"
     },
     {
@@ -182,7 +182,7 @@
       "description": "«Сапёр» с генерацией поля и подсчётом соседних мин.",
       "tags": ["логика"],
       "url": "https://andrewrush.github.io/games/minesweeper.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/games",
       "thumb": "https://andrewrush.github.io/assets/previews/game-minesweeper.jpg"
     },
     {
@@ -193,7 +193,7 @@
       "description": "Физика мягкого тела и случайные препятствия; управление WASD в любой раскладке. Вдохновлено игрой Gish; собственная реализация, не связанная с правообладателями.",
       "tags": ["физика", "canvas"],
       "url": "https://andrewrush.github.io/games/soft-body.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/games",
       "thumb": "https://andrewrush.github.io/assets/previews/game-soft-body.jpg"
     },
     {
@@ -227,7 +227,7 @@
       "description": "Простой калькулятор: крупное контрастное табло, аккуратные кнопки и поддержка клавиатуры.",
       "tags": ["математика"],
       "url": "https://andrewrush.github.io/tools/calculator.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/tools",
       "thumb": "https://andrewrush.github.io/assets/previews/tool-calculator.jpg"
     },
     {
@@ -238,7 +238,7 @@
       "description": "Научный калькулятор: функции, история вычислений, работа с выражениями.",
       "tags": ["математика", "функции"],
       "url": "https://andrewrush.github.io/tools/advanced-calculator.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/tools",
       "thumb": "https://andrewrush.github.io/assets/previews/tool-advanced-calculator.jpg"
     },
     {
@@ -249,7 +249,7 @@
       "description": "Таймер обратного отсчёта и секундомер.",
       "tags": ["время"],
       "url": "https://andrewrush.github.io/tools/timer-stopwatch.html",
-      "repo": "https://github.com/andrewrush/andrewrush.github.io",
+      "repo": "https://github.com/andrewrush/tools",
       "thumb": "https://andrewrush.github.io/assets/previews/tool-timer-stopwatch.jpg"
     },
     {
