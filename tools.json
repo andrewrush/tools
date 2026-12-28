@@ -62,9 +62,12 @@
       "id": "text-diff",
       "title": "Сравнение текстов",
       "category": "office",
-      "status": "planned",
-      "description": "Построчный и посимвольный diff двух текстов с подсветкой изменений.",
-      "tags": ["diff", "текст"]
+      "status": "available",
+      "description": "Построчный и посимвольный diff двух текстов: объединённый вид и бок о бок, гибкий контекст, копирование и скачивание unified diff.",
+      "tags": ["diff", "текст", "сравнение"],
+      "url": "https://andrewrush.github.io/office/text-diff.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/text-diff-preview.jpg"
     },
     {
       "id": "ocr",
