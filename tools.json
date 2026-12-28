@@ -54,9 +54,12 @@
       "id": "notes",
       "title": "Заметки",
       "category": "office",
-      "status": "planned",
-      "description": "Локальные заметки в Markdown: папки, поиск, офлайн-хранение в IndexedDB.",
-      "tags": ["заметки", "markdown", "offline"]
+      "status": "available",
+      "description": "Локальные заметки в Markdown: папки, поиск, предпросмотр, скачивание .md, резервная копия JSON и хранение в IndexedDB.",
+      "tags": ["заметки", "markdown", "offline"],
+      "url": "https://andrewrush.github.io/office/notes.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/notes-preview.jpg"
     },
     {
       "id": "text-diff",
