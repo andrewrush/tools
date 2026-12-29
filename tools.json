@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "items": [
     {
       "id": "markdown-editor",
@@ -143,9 +143,12 @@
       "id": "subtitle-editor",
       "title": "Редактор субтитров SRT/VTT",
       "category": "media",
-      "status": "planned",
-      "description": "Правка таймингов, сдвиг, превью с видео, конвертация SRT ↔ VTT.",
-      "tags": ["субтитры", "srt", "vtt"]
+      "status": "available",
+      "description": "Редактор субтитров SRT/VTT: правка текста и таймингов, сдвиг всех реплик, конвертация SRT ↔ VTT, предпросмотр с видео, копирование и скачивание.",
+      "tags": ["субтитры", "srt", "vtt"],
+      "url": "https://andrewrush.github.io/office/subtitles.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/subtitles-preview.jpg"
     },
     {
       "id": "gif-maker",
