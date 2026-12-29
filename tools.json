@@ -160,11 +160,14 @@
     },
     {
       "id": "image-toolbox",
-      "title": "Комбайн для изображений",
+      "title": "Комбайн изображений",
       "category": "media",
-      "status": "planned",
-      "description": "Сжатие, изменение размера, конвертация форматов, удаление фона и коллажи.",
-      "tags": ["изображения", "сжатие", "фон"]
+      "status": "available",
+      "description": "Комбайн изображений: сжатие, изменение размера, конвертация JPEG/PNG/WebP/GIF, обрезка и поворот, удаление однотонного фона, коллаж.",
+      "tags": ["изображения", "сжатие", "конвертация", "коллаж"],
+      "url": "https://andrewrush.github.io/tools/image-toolbox.html",
+      "repo": "https://github.com/andrewrush/tools",
+      "thumb": "https://andrewrush.github.io/tools/assets/image-toolbox-preview.jpg"
     },
 
     {

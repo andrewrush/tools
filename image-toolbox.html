@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Комбайн изображений: сжатие, размер, конвертация — andrewrush</title>
+<meta name="description" content="Комбайн изображений в браузере: сжатие и конвертация JPEG, PNG, WebP и GIF пачкой, изменение размера, обрезка и поворот, удаление однотонного фона, коллаж. Файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Комбайн изображений — andrewrush">
+<meta property="og:description" content="Сжатие, изменение размера, конвертация форматов, обрезка, удаление однотонного фона и коллаж. Работает локально в браузере.">
+<meta property="og:url" content="https://andrewrush.github.io/tools/image-toolbox.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%96%BC%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/image-toolbox.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>Изображения</small></a>
+    <nav>
+      <a href="../tools/">Каталог</a>
+      <a href="advanced-image-editor.html">Редактор изображений</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/tools" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Комбайн изображений</h1>
+    <p>Сжимайте, уменьшайте и конвертируйте <b>JPEG, PNG, WebP и GIF</b> пачкой, обрезайте и поворачивайте, убирайте <b>однотонный фон</b> и собирайте <b>коллаж</b>. Всё работает локально в браузере — файлы никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" id="tool" aria-label="Комбайн изображений">
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="btn-open">Открыть…</button>
+        <input class="sr-only" id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple>
+        <button class="btn" type="button" id="btn-sample">Пример</button>
+        <button class="btn ghost" type="button" id="btn-clear">Очистить</button>
+        <span class="spacer"></span>
+        <label class="field" for="format-select"><span>Формат</span>
+          <select id="format-select">
+            <option value="webp" selected>WebP</option>
+            <option value="jpeg">JPEG</option>
+            <option value="png">PNG</option>
+          </select>
+        </label>
+        <label class="field" for="quality-range"><span>Качество</span>
+          <input id="quality-range" type="range" min="10" max="100" step="5" value="80">
+          <output id="quality-out" for="quality-range">80%</output>
+        </label>
+        <button class="btn" type="button" id="btn-download-one">Скачать выбранное</button>
+        <button class="btn primary" type="button" id="btn-download-all">Скачать всё</button>
+      </div>
+
+      <p class="status" id="status-img" role="status" aria-live="polite"></p>
+
+      <div class="tabs" role="tablist" aria-label="Режим работы">
+        <button class="tab is-active" type="button" role="tab" id="tab-process" aria-selected="true" aria-controls="panel-process">Обработка</button>
+        <button class="tab" type="button" role="tab" id="tab-collage" aria-selected="false" aria-controls="panel-collage">Коллаж</button>
+      </div>
+
+      <div class="workspace" id="panel-process" role="tabpanel" aria-labelledby="tab-process">
+        <aside class="queue-col" aria-label="Очередь изображений">
+          <div class="queue-head"><span class="list-title">Очередь</span><span class="sub-stats" id="queue-stats"></span></div>
+          <ul class="queue" id="queue" hidden></ul>
+          <div class="empty" id="queue-empty">
+            <div class="empty-icon" aria-hidden="true">🖼️</div>
+            <p><b>Изображений пока нет.</b> Нажмите «Открыть…», перетащите файлы в окно или нажмите «Пример».</p>
+          </div>
+        </aside>
+
+        <div class="main-col">
+          <div class="preview-wrap" id="result-wrap">
+            <canvas id="result-canvas" hidden aria-label="Результат обработки"></canvas>
+            <div class="canvas-empty" id="preview-empty">Здесь появится результат: выберите изображение в очереди или добавьте файлы.</div>
+          </div>
+          <p class="result-info" id="result-info"></p>
+
+          <div class="controls">
+            <fieldset class="group">
+              <legend>Размер</legend>
+              <div class="group-row">
+                <label class="field" for="max-w"><span>Ширина</span><input class="num" id="max-w" type="number" min="1" max="12000" step="1" placeholder="авто" inputmode="numeric"></label>
+                <label class="field" for="max-h"><span>Высота</span><input class="num" id="max-h" type="number" min="1" max="12000" step="1" placeholder="авто" inputmode="numeric"></label>
+              </div>
+              <label class="group-check"><input type="checkbox" id="allow-upscale"> увеличивать маленькие изображения</label>
+              <span class="group-hint">Пропорции сохраняются, изображение вписывается в рамку. Пустое поле — не ограничивать.</span>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Поворот и отражение</legend>
+              <div class="group-row">
+                <button class="btn small" type="button" id="btn-rot-l" title="Повернуть против часовой стрелки на 90°">↺ 90°</button>
+                <button class="btn small" type="button" id="btn-rot-r" title="Повернуть по часовой стрелке на 90°">↻ 90°</button>
+                <button class="btn small" type="button" id="btn-flip-h" aria-pressed="false" title="Отразить по горизонтали">⇆ Отразить</button>
+                <button class="btn small" type="button" id="btn-flip-v" aria-pressed="false" title="Отразить по вертикали">⇅ Отразить</button>
+                <button class="btn small ghost" type="button" id="btn-reset-view">Сбросить</button>
+              </div>
+              <span class="group-hint">Поворот на 90° и отражения применяются ко всем файлам очереди.</span>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Фон</legend>
+              <label class="group-check"><input type="checkbox" id="bg-enable"> удалить фон по цвету</label>
+              <div class="group-row">
+                <input type="color" id="bg-color" value="#ffffff" aria-label="Цвет фона для удаления">
+                <code class="hex" id="bg-hex">#ffffff</code>
+                <label class="field" for="bg-tol"><span>Допуск</span><input id="bg-tol" type="range" min="0" max="100" step="1" value="15"><output id="bg-tol-out" for="bg-tol">15%</output></label>
+              </div>
+              <label class="group-check"><input type="checkbox" id="bg-edges" checked> только от краёв (заливка, не трогает похожий цвет внутри)</label>
+              <span class="group-hint" id="bg-note">Прозрачность сохраняют PNG и WebP; для JPEG фон не удаляется.</span>
+            </fieldset>
+          </div>
+
+          <div class="source-panel">
+            <div class="source-head"><span class="list-title">Исходник: обрезка и пипетка</span><span class="sub-stats" id="crop-info"></span></div>
+            <div class="source-wrap" id="source-wrap">
+              <canvas id="source-canvas" hidden aria-label="Исходное изображение для обрезки"></canvas>
+              <div class="source-empty" id="source-empty">Выберите изображение в очереди, чтобы задать обрезку или взять цвет пипеткой.</div>
+            </div>
+            <div class="crop-row">
+              <label class="field" for="crop-x"><span>X</span><input class="num" id="crop-x" type="number" step="1" min="0" inputmode="numeric" disabled></label>
+              <label class="field" for="crop-y"><span>Y</span><input class="num" id="crop-y" type="number" step="1" min="0" inputmode="numeric" disabled></label>
+              <label class="field" for="crop-w"><span>Ш</span><input class="num" id="crop-w" type="number" step="1" min="1" inputmode="numeric" disabled></label>
+              <label class="field" for="crop-h"><span>В</span><input class="num" id="crop-h" type="number" step="1" min="1" inputmode="numeric" disabled></label>
+              <button class="btn small" type="button" id="btn-crop-reset" disabled>Сбросить обрезку</button>
+              <button class="btn small" type="button" id="btn-pick" aria-pressed="false" disabled>Пипетка</button>
+            </div>
+            <p class="hint small">Потяните мышью по исходнику, чтобы выделить область обрезки; значения X/Y/Ш/В можно ввести вручную. «Пипетка» берёт цвет фона из точки клика. Обрезка и цвет применяются ко всем файлам очереди (координаты — в пикселях выбранного изображения; если файл меньше, область прижимается к его границам).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace collage" id="panel-collage" role="tabpanel" aria-labelledby="tab-collage" hidden>
+        <div class="main-col">
+          <div class="preview-wrap" id="collage-wrap">
+            <canvas id="collage-canvas" hidden aria-label="Предпросмотр коллажа"></canvas>
+            <div class="canvas-empty" id="collage-empty">Добавьте изображения в очередь — коллаж соберётся из них автоматически.</div>
+          </div>
+          <p class="result-info" id="collage-info"></p>
+        </div>
+        <div class="collage-controls">
+          <fieldset class="group">
+            <legend>Раскладка</legend>
+            <div class="group-row">
+              <label class="field" for="collage-cols"><span>Колонок</span><input class="num" id="collage-cols" type="number" min="1" max="12" step="1" value="2" inputmode="numeric"></label>
+              <label class="field" for="collage-cell"><span>Ячейка, px</span><input class="num" id="collage-cell" type="number" min="40" max="1000" step="10" value="400" inputmode="numeric"></label>
+              <label class="field" for="collage-gap"><span>Зазор, px</span><input class="num" id="collage-gap" type="number" min="0" max="200" step="1" value="12" inputmode="numeric"></label>
+              <label class="field" for="collage-bg"><span>Фон</span><input type="color" id="collage-bg" value="#ffffff"></label>
+            </div>
+            <span class="group-hint">Ячейки квадратные; изображения вписываются целиком и центрируются. Порядок — как в очереди. Формат и качество коллажа берутся из панели сверху.</span>
+          </fieldset>
+          <p class="hint small">Коллаж собирается локально из всех изображений очереди. Чтобы изменить состав или порядок, удалите лишние файлы в очереди или добавьте новые.</p>
+        </div>
+      </div>
+
+      <p class="hint">Поддерживаются <b>JPEG, PNG, WebP, GIF</b> (берётся первый кадр), BMP и AVIF — до 40 МБ и до 40 файлов за раз. Результат сохраняется под именем <code>исходное-имя-out</code> в выбранном формате. При скачивании нескольких файлов браузер может один раз спросить разрешение на несколько загрузок. GIF не кодируется: из GIF можно получить JPEG, PNG или WebP.</p>
+      <a id="dl-img" download="" href="#" hidden></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · инструменты · изображения обрабатываются локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/tools" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="assets/image-toolbox-core.js"></script>
+<script src="assets/image-toolbox-ui.js"></script>
+</body>
+</html>
