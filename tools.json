@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "items": [
     {
       "id": "markdown-editor",
@@ -27,9 +27,12 @@
       "id": "office-viewer",
       "title": "Документы Microsoft Office: просмотр и редактирование",
       "category": "office",
-      "status": "planned",
-      "description": "Открыть DOCX, XLSX и PPTX прямо в браузере: просмотр, базовое редактирование и экспорт. Файлы не покидают устройство.",
-      "tags": ["docx", "xlsx", "pptx", "office"]
+      "status": "available",
+      "description": "Открыть DOCX, XLSX и PPTX прямо в браузере: просмотр и базовое редактирование — текст абзацев Word, ячейки Excel (листы, формулы, даты, объединения) и текст фигур PowerPoint; сохранение в новый файл. Файлы не покидают устройство.",
+      "tags": ["docx", "xlsx", "pptx", "office"],
+      "url": "https://andrewrush.github.io/office/office-viewer.html",
+      "repo": "https://github.com/andrewrush/office",
+      "thumb": "https://andrewrush.github.io/office/assets/office-viewer-preview.jpg"
     },
     {
       "id": "pdf-toolbox",
@@ -47,8 +50,8 @@
       "title": "Таблицы и CSV/XLSX",
       "category": "office",
       "status": "available",
-      "description": "Редактор таблиц в браузере: открытие и сохранение CSV/XLSX, несколько листов, формулы (SUM, AVERAGE, IF, ROUND и др.), сортировка, строки и столбцы, вставка из буфера и drag&drop.",
-      "tags": ["csv", "xlsx", "таблицы", "формулы"],
+      "description": "Редактор таблиц в браузере: открытие и сохранение CSV/XLSX, несколько листов, более 100 формул (СУММЕСЛИ, ВПР, ИНДЕКС/ПОИСКПОЗ, ЕСЛИ, ТЕКСТ…), выделение диапазонов, маркер автозаполнения с продолжением рядов, диаграммы, сортировка, вставка из буфера и drag&drop.",
+      "tags": ["csv", "xlsx", "таблицы", "формулы", "диаграммы"],
       "url": "https://andrewrush.github.io/office/tables.html",
       "repo": "https://github.com/andrewrush/office",
       "thumb": "https://andrewrush.github.io/office/assets/tables-preview.jpg"
@@ -80,7 +83,7 @@
       "title": "OCR: текст с изображений и PDF",
       "category": "office",
       "status": "available",
-      "description": "Распознавание текста локально в браузере (Tesseract.js WASM): картинки, скриншоты, сканы и PDF, русский и английский, вставка из буфера, редактирование, копирование и скачивание .txt.",
+      "description": "Распознавание текста локально в браузере (Tesseract.js WASM): картинки, скриншоты, сканы и PDF (все страницы, без лимита), русский и английский, вставка из буфера, редактирование, копирование и скачивание .txt.",
       "tags": ["ocr", "wasm", "pdf"],
       "url": "https://andrewrush.github.io/office/ocr.html",
       "repo": "https://github.com/andrewrush/office",
