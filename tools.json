@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "items": [
     {
       "id": "markdown-editor",
@@ -277,9 +277,12 @@
       "id": "utils-toolbox",
       "title": "Комбайн утилит",
       "category": "utils",
-      "status": "planned",
-      "description": "JSON-форматтер, регулярные выражения, Base64/URL, хеши, генератор паролей, QR, палитры цветов, Unix-время, CIDR.",
-      "tags": ["json", "regex", "base64", "qr"]
+      "status": "available",
+      "description": "Девять инструментов в одном окне: JSON-форматтер и валидатор, регулярные выражения с подсветкой и заменой, Base64 и URL, хеши MD5/SHA, генератор паролей, QR-коды, цвета и палитры, Unix-время, IPv4/CIDR.",
+      "tags": ["json", "regex", "base64", "qr"],
+      "url": "https://andrewrush.github.io/tools/utils-toolbox.html",
+      "repo": "https://github.com/andrewrush/tools",
+      "thumb": "https://andrewrush.github.io/tools/assets/utils-toolbox-preview.jpg"
     }
   ]
 }

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Комбайн утилит: JSON, регулярные выражения, Base64, хеши, QR, цвета — andrewrush</title>
+<meta name="description" content="Комбайн утилит в браузере: JSON-форматтер, регулярные выражения, Base64 и URL, хеши MD5/SHA, генератор паролей, QR-коды, цвета и палитры, Unix-время, IPv4/CIDR. Всё локально, без регистрации.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Комбайн утилит — andrewrush">
+<meta property="og:description" content="JSON, регулярные выражения, Base64 и URL, хеши, пароли, QR-коды, цвета, Unix-время и IPv4/CIDR в одном окне. Работает локально в браузере.">
+<meta property="og:url" content="https://andrewrush.github.io/tools/utils-toolbox.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/utils-toolbox.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" style="text-decoration:none">andrew<span>rush</span><small>Утилиты</small></a>
+    <nav>
+      <a href="./">Каталог</a>
+      <a href="image-toolbox.html">Комбайн изображений</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/tools" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Комбайн утилит</h1>
+    <p><b>Девять инструментов</b> на одной странице: JSON, регулярные выражения, Base64 и URL, хеши, пароли, QR-коды, цвета, Unix-время и IPv4/CIDR. Всё считается локально в браузере — данные никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" id="tool" aria-label="Комбайн утилит">
+      <div class="tabs main-tabs" id="tabs" role="tablist" aria-label="Разделы комбайна утилит">
+        <button class="tab is-active" type="button" role="tab" id="tab-json" data-tab="json" aria-selected="true" aria-controls="panel-json" tabindex="0">JSON</button>
+        <button class="tab" type="button" role="tab" id="tab-regex" data-tab="regex" aria-selected="false" aria-controls="panel-regex" tabindex="-1">Регулярные выражения</button>
+        <button class="tab" type="button" role="tab" id="tab-base64" data-tab="base64" aria-selected="false" aria-controls="panel-base64" tabindex="-1">Base64 и URL</button>
+        <button class="tab" type="button" role="tab" id="tab-hash" data-tab="hash" aria-selected="false" aria-controls="panel-hash" tabindex="-1">Хеши</button>
+        <button class="tab" type="button" role="tab" id="tab-password" data-tab="password" aria-selected="false" aria-controls="panel-password" tabindex="-1">Пароли</button>
+        <button class="tab" type="button" role="tab" id="tab-qr" data-tab="qr" aria-selected="false" aria-controls="panel-qr" tabindex="-1">QR-код</button>
+        <button class="tab" type="button" role="tab" id="tab-color" data-tab="color" aria-selected="false" aria-controls="panel-color" tabindex="-1">Цвета</button>
+        <button class="tab" type="button" role="tab" id="tab-unix" data-tab="unix" aria-selected="false" aria-controls="panel-unix" tabindex="-1">Unix-время</button>
+        <button class="tab" type="button" role="tab" id="tab-cidr" data-tab="cidr" aria-selected="false" aria-controls="panel-cidr" tabindex="-1">IPv4 / CIDR</button>
+      </div>
+
+      <!-- ==================== JSON ==================== -->
+      <section class="panel" id="panel-json" role="tabpanel" aria-labelledby="tab-json">
+        <p class="status" id="status-json" role="status" aria-live="polite"></p>
+        <div class="cols">
+          <div class="block">
+            <div class="block-head">
+              <label class="block-title" for="json-input">Исходный JSON</label>
+              <span class="block-actions">
+                <button class="btn small" type="button" id="json-sample">Пример</button>
+                <button class="btn small ghost" type="button" id="json-clear">Очистить</button>
+              </span>
+            </div>
+            <textarea class="ta mono" id="json-input" spellcheck="false" placeholder="{&quot;name&quot;:&quot;andrewrush&quot;,&quot;tools&quot;:[&quot;json&quot;,&quot;qr&quot;],&quot;ok&quot;:true}"></textarea>
+          </div>
+          <div class="block">
+            <div class="block-head">
+              <label class="block-title" for="json-output">Результат</label>
+              <span class="block-actions">
+                <button class="btn small" type="button" id="json-copy" data-copy-target="#json-output">Копировать</button>
+              </span>
+            </div>
+            <textarea class="ta mono" id="json-output" readonly spellcheck="false" placeholder="Здесь появится отформатированный JSON"></textarea>
+          </div>
+        </div>
+        <div class="controls-row">
+          <label class="field" for="json-indent"><span>Отступ</span>
+            <select id="json-indent">
+              <option value="2" selected>2 пробела</option>
+              <option value="4">4 пробела</option>
+              <option value="tab">Табуляция</option>
+              <option value="0">Без отступов</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="json-sort"> сортировать ключи</label>
+          <button class="btn primary" type="button" id="json-format">Форматировать</button>
+          <button class="btn" type="button" id="json-minify">Сжать</button>
+          <button class="btn" type="button" id="json-validate">Проверить</button>
+        </div>
+        <p class="meta" id="json-stats"></p>
+        <p class="hint small">Ошибки показываются с номером строки и столбца. «Сжать» убирает пробелы и переносы, «Проверить» только валидирует ввод. Ctrl+Enter в поле ввода — форматировать. Числа вроде <code>1e999</code> превращаются в <code>null</code>, как в JSON.stringify.</p>
+      </section>
+
+      <!-- ==================== Регулярные выражения ==================== -->
+      <section class="panel" id="panel-regex" role="tabpanel" aria-labelledby="tab-regex" hidden>
+        <p class="status" id="status-regex" role="status" aria-live="polite"></p>
+        <div class="controls-row">
+          <label class="field grow" for="regex-pattern"><span>Шаблон</span>
+            <input class="inp mono" id="regex-pattern" type="text" spellcheck="false" autocomplete="off" placeholder="\b\w+@\w+\.\w+\b">
+          </label>
+          <fieldset class="flags" aria-label="Флаги регулярного выражения">
+            <label class="check" title="глобальный поиск"><input type="checkbox" id="regex-flag-g" checked> g</label>
+            <label class="check" title="без учёта регистра"><input type="checkbox" id="regex-flag-i"> i</label>
+            <label class="check" title="многострочный режим"><input type="checkbox" id="regex-flag-m"> m</label>
+            <label class="check" title="точка включает перевод строки"><input type="checkbox" id="regex-flag-s"> s</label>
+            <label class="check" title="Unicode"><input type="checkbox" id="regex-flag-u"> u</label>
+            <label class="check" title="липкий поиск"><input type="checkbox" id="regex-flag-y"> y</label>
+          </fieldset>
+        </div>
+        <div class="cols">
+          <div class="block">
+            <div class="block-head">
+              <label class="block-title" for="regex-text">Текст</label>
+              <span class="block-actions">
+                <button class="btn small" type="button" id="regex-sample">Пример</button>
+                <button class="btn small ghost" type="button" id="regex-clear">Очистить</button>
+              </span>
+            </div>
+            <textarea class="ta mono" id="regex-text" spellcheck="false" placeholder="Введите текст для поиска"></textarea>
+          </div>
+          <div class="block">
+            <div class="block-head">
+              <label class="block-title" for="regex-repl">Замена</label>
+              <span class="block-actions">
+                <button class="btn small primary" type="button" id="regex-replace-btn">Заменить</button>
+                <button class="btn small" type="button" id="regex-repl-copy" data-copy-target="#regex-repl-out">Копировать</button>
+              </span>
+            </div>
+            <input class="inp mono full" id="regex-repl" type="text" spellcheck="false" autocomplete="off" placeholder="На что заменить: $1, $2, $&amp; …">
+            <textarea class="ta mono" id="regex-repl-out" readonly spellcheck="false" placeholder="Результат замены появится здесь"></textarea>
+          </div>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="block-title">Подсветка совпадений</span><span class="sub-stats" id="regex-count"></span></div>
+          <div class="highlight mono" id="regex-highlight"></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="block-title">Совпадения</span><span class="sub-stats" id="regex-match-count"></span></div>
+          <ol class="match-list mono" id="regex-matches"></ol>
+        </div>
+        <p class="hint small">Поиск обновляется по мере ввода; ошибки в шаблоне подсвечиваются сообщением. Без флага <code>g</code> «Заменить» меняет только первое совпадение, с ним — все. В замене работают ссылки <code>$1…$9</code>, <code>$&amp;</code> и <code>$&lt;имя&gt;</code>. Подсветка и список показывают до 1000 совпадений.</p>
+      </section>
+
+      <!-- ==================== Base64 и URL ==================== -->
+      <section class="panel" id="panel-base64" role="tabpanel" aria-labelledby="tab-base64" hidden>
+        <p class="status" id="status-base64" role="status" aria-live="polite"></p>
+        <fieldset class="group">
+          <legend>Base64</legend>
+          <div class="cols">
+            <div class="block">
+              <label class="block-title" for="b64-input">Текст или Base64</label>
+              <textarea class="ta mono" id="b64-input" spellcheck="false" placeholder="Привет, мир!"></textarea>
+            </div>
+            <div class="block">
+              <label class="block-title" for="b64-output">Результат</label>
+              <textarea class="ta mono" id="b64-output" readonly spellcheck="false" placeholder="Результат кодирования или декодирования"></textarea>
+            </div>
+          </div>
+          <div class="controls-row">
+            <button class="btn primary" type="button" id="b64-encode">Текст → Base64</button>
+            <button class="btn" type="button" id="b64-decode">Base64 → Текст</button>
+            <button class="btn small" type="button" id="b64-swap" title="Переставить результат в поле ввода">⇅ Обменять</button>
+            <label class="check"><input type="checkbox" id="b64-urlsafe"> URL-safe (без + / =)</label>
+            <button class="btn small" type="button" id="b64-copy" data-copy-target="#b64-output">Копировать</button>
+            <button class="btn small ghost" type="button" id="b64-clear">Очистить</button>
+          </div>
+          <p class="meta" id="b64-meta"></p>
+        </fieldset>
+        <fieldset class="group">
+          <legend>URL-кодирование</legend>
+          <label class="block-title" for="url-input">Строка или адрес</label>
+          <textarea class="ta mono" id="url-input" spellcheck="false" placeholder="https://example.com/поиск?q=привет мир"></textarea>
+          <div class="controls-row">
+            <label class="field" for="url-mode"><span>Режим</span>
+              <select id="url-mode">
+                <option value="component" selected>Компонент (encodeURIComponent)</option>
+                <option value="uri">Адрес целиком (encodeURI)</option>
+                <option value="form">Форма (пробел → +)</option>
+              </select>
+            </label>
+            <button class="btn primary" type="button" id="url-encode">Кодировать</button>
+            <button class="btn" type="button" id="url-decode">Декодировать</button>
+            <button class="btn small" type="button" id="url-swap" title="Переставить результат в поле ввода">⇅ Обменять</button>
+            <button class="btn small" type="button" id="url-copy" data-copy-target="#url-output">Копировать</button>
+          </div>
+          <label class="block-title" for="url-output">Результат</label>
+          <textarea class="ta mono" id="url-output" readonly spellcheck="false" placeholder="Результат URL-кодирования или декодирования"></textarea>
+          <p class="meta" id="url-meta"></p>
+        </fieldset>
+        <p class="hint small">Base64 кодирует текст в UTF-8 (кириллица занимает 2 байта на букву); при декодировании принимаются и URL-safe символы <code>-</code> и <code>_</code> без выравнивания <code>=</code>. URL-режимы: <b>компонент</b> кодирует всё, кроме <code>A–Z a–z 0–9 - _ . ! ~ * ' ( )</code>; <b>адрес целиком</b> оставляет <code>:/?#[]@!$&amp;'()*+,;=</code>; <b>форма</b> заменяет пробел на <code>+</code>.</p>
+      </section>
+
+      <!-- ==================== Хеши ==================== -->
+      <section class="panel" id="panel-hash" role="tabpanel" aria-labelledby="tab-hash" hidden>
+        <p class="status" id="status-hash" role="status" aria-live="polite"></p>
+        <div class="block">
+          <div class="block-head">
+            <label class="block-title" for="hash-input">Текст (UTF-8)</label>
+            <span class="block-actions">
+              <button class="btn small" type="button" id="hash-sample">Пример</button>
+              <button class="btn small ghost" type="button" id="hash-clear">Очистить</button>
+            </span>
+          </div>
+          <textarea class="ta mono" id="hash-input" spellcheck="false" placeholder="Введите текст — хеши посчитаются сразу"></textarea>
+        </div>
+        <div class="controls-row">
+          <label class="check"><input type="checkbox" id="hash-upper"> ВЕРХНИЙ регистр</label>
+          <button class="btn small" type="button" id="hash-copy-all">Копировать все</button>
+          <span class="sub-stats" id="hash-meta"></span>
+        </div>
+        <div class="kv-list" id="hash-results"></div>
+        <p class="hint small">MD5 считается встроенной реализацией, SHA-1/256/384/512 — через Web Crypto API браузера. Хеши обновляются по мере ввода текста; кнопка «Копировать» у каждой строки кладёт в буфер только один хеш.</p>
+      </section>
+
+      <!-- ==================== Пароли ==================== -->
+      <section class="panel" id="panel-password" role="tabpanel" aria-labelledby="tab-password" hidden>
+        <p class="status" id="status-password" role="status" aria-live="polite"></p>
+        <div class="pw-layout">
+          <div class="pw-main">
+            <div class="block-head">
+              <span class="block-title">Пароль</span>
+              <span class="block-actions">
+                <button class="btn small primary" type="button" id="pw-generate">Сгенерировать</button>
+                <button class="btn small" type="button" id="pw-copy" data-copy-target="#pw-output">Копировать</button>
+              </span>
+            </div>
+            <div class="pw-output mono" id="pw-output" aria-live="polite"></div>
+            <div class="pw-meter" id="pw-meter" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <p class="meta" id="pw-strength"></p>
+            <ol class="pw-list mono" id="pw-list" hidden></ol>
+          </div>
+          <fieldset class="group pw-opts">
+            <legend>Параметры</legend>
+            <label class="field" for="pw-length"><span>Длина</span>
+              <input id="pw-length" type="range" min="4" max="128" step="1" value="20">
+              <output id="pw-length-out" for="pw-length">20</output>
+            </label>
+            <label class="check"><input type="checkbox" id="pw-lower" checked> строчные <code>a–z</code></label>
+            <label class="check"><input type="checkbox" id="pw-upper" checked> прописные <code>A–Z</code></label>
+            <label class="check"><input type="checkbox" id="pw-digits" checked> цифры <code>0–9</code></label>
+            <label class="check"><input type="checkbox" id="pw-symbols" checked> символы <code>!@#$…</code></label>
+            <label class="check"><input type="checkbox" id="pw-similar" checked> исключать похожие <code>0O1lI|</code></label>
+            <label class="field" for="pw-count"><span>Паролей</span>
+              <select id="pw-count">
+                <option value="1" selected>1</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+          </fieldset>
+        </div>
+        <p class="hint small">Пароли генерируются локально через <code>crypto.getRandomValues</code>; в каждом пароле гарантированно есть символ из каждого выбранного набора. Энтропия = длина × log₂(размер набора). При выборе нескольких паролей показывается список с кнопкой копирования у каждого.</p>
+      </section>
+
+      <!-- ==================== QR-код ==================== -->
+      <section class="panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
+        <p class="status" id="status-qr" role="status" aria-live="polite"></p>
+        <div class="qr-layout">
+          <div class="qr-controls">
+            <label class="block-title" for="qr-text">Текст или ссылка</label>
+            <textarea class="ta mono" id="qr-text" spellcheck="false" placeholder="https://example.com"></textarea>
+            <div class="controls-row">
+              <label class="field" for="qr-ecc"><span>Коррекция</span>
+                <select id="qr-ecc">
+                  <option value="L">L · 7%</option>
+                  <option value="M" selected>M · 15%</option>
+                  <option value="Q">Q · 25%</option>
+                  <option value="H">H · 30%</option>
+                </select>
+              </label>
+              <label class="field" for="qr-size"><span>PNG, px</span>
+                <select id="qr-size">
+                  <option value="256">256</option>
+                  <option value="384" selected>384</option>
+                  <option value="512">512</option>
+                  <option value="1024">1024</option>
+                </select>
+              </label>
+            </div>
+            <div class="controls-row">
+              <label class="field" for="qr-dark"><span>Цвет</span><input type="color" id="qr-dark" value="#000000"></label>
+              <label class="field" for="qr-light"><span>Фон</span><input type="color" id="qr-light" value="#ffffff"></label>
+              <button class="btn small ghost" type="button" id="qr-reset-colors">Сбросить цвета</button>
+            </div>
+            <div class="controls-row">
+              <button class="btn primary" type="button" id="qr-download-png">Скачать PNG</button>
+              <button class="btn" type="button" id="qr-download-svg">Скачать SVG</button>
+              <button class="btn small ghost" type="button" id="qr-sample">Пример</button>
+              <button class="btn small ghost" type="button" id="qr-clear">Очистить</button>
+            </div>
+            <p class="meta" id="qr-meta"></p>
+            <p class="hint small">Байтовый режим, версии 1–10, уровни коррекции L/M/Q/H. Текст кодируется в UTF-8, поэтому кириллица занимает 2 байта на букву. Максимум для версии 10: L — 271 байт, M — 213, Q — 151, H — 119. QR строится и скачивается целиком в браузере: PNG с выбранным размером или векторный SVG.</p>
+          </div>
+          <div class="qr-preview-wrap">
+            <div class="qr-preview" id="qr-preview" aria-label="Предпросмотр QR-кода"></div>
+            <p class="meta center" id="qr-info"></p>
+          </div>
+        </div>
+        <a id="dl-qr" download="" href="#" hidden></a>
+      </section>
+
+      <!-- ==================== Цвета ==================== -->
+      <section class="panel" id="panel-color" role="tabpanel" aria-labelledby="tab-color" hidden>
+        <p class="status" id="status-color" role="status" aria-live="polite"></p>
+        <div class="controls-row">
+          <label class="field" for="color-picker"><span>Выбор</span><input type="color" id="color-picker" value="#1f5fae"></label>
+          <label class="field grow" for="color-input"><span>HEX / RGB / HSL</span>
+            <input class="inp mono" id="color-input" type="text" value="#1f5fae" spellcheck="false" autocomplete="off" placeholder="#1f5fae, rgb(31, 95, 174), hsl(213, 70%, 40%)">
+          </label>
+          <button class="btn small" type="button" id="color-copy">Копировать HEX</button>
+          <button class="btn small" type="button" id="color-random">Случайный цвет</button>
+        </div>
+        <div class="color-top">
+          <div class="color-swatch" id="color-swatch"><span id="color-swatch-text">#1f5fae</span></div>
+          <div class="kv-list" id="color-values"></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="block-title">Контрастность (WCAG)</span><span class="sub-stats">отношение яркостей</span></div>
+          <div class="kv-list" id="color-contrast"></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="block-title">Оттенки</span><span class="sub-stats">клик по образцу — скопировать HEX</span></div>
+          <div class="shades" id="color-shades"></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="block-title">Гармонии</span><span class="sub-stats">клик по образцу — скопировать HEX</span></div>
+          <div class="harmonies" id="color-harmonies"></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="block-title">Случайная палитра</span><span class="block-actions"><button class="btn small" type="button" id="color-palette-btn">Другая палитра</button></span></div>
+          <div class="shades" id="color-palette"></div>
+        </div>
+        <p class="hint small">Цвет можно ввести как <code>#1f5fae</code>, <code>1f5fae</code>, <code>rgb(31, 95, 174)</code>, <code>rgba(…)</code> или <code>hsl(213, 70%, 40%)</code>. Контраст считается к белому и чёрному: <b>AAA</b> — от 7 : 1, <b>AA</b> — от 4,5 : 1, <b>AA для крупного текста</b> — от 3 : 1. Оттенки — смесь с чёрным и белым на 20–80%.</p>
+      </section>
+
+      <!-- ==================== Unix-время ==================== -->
+      <section class="panel" id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" hidden>
+        <p class="status" id="status-unix" role="status" aria-live="polite"></p>
+        <div class="controls-row">
+          <label class="field grow" for="unix-input"><span>Unix-время или дата</span>
+            <input class="inp mono" id="unix-input" type="text" spellcheck="false" autocomplete="off" placeholder="1700000000 · 1700000000000 · 2026-12-31 23:59:59">
+          </label>
+          <button class="btn primary" type="button" id="unix-now">Сейчас</button>
+          <button class="btn small" type="button" id="unix-copy-sec" data-copy-target="#unix-sec">Копировать сек</button>
+          <button class="btn small ghost" type="button" id="unix-sample">Пример</button>
+          <button class="btn small ghost" type="button" id="unix-clear">Очистить</button>
+        </div>
+        <div class="unix-date-row">
+          <label class="field" for="unix-date"><span>Дата и время (локально)</span>
+            <input class="inp mono" id="unix-date" type="datetime-local" step="1">
+          </label>
+          <button class="btn" type="button" id="unix-from-date">→ В Unix</button>
+          <span class="sub-stats" id="unix-kind"></span>
+        </div>
+        <div class="kv-list" id="unix-info"></div>
+        <p class="hint small">Секунды (до 11 цифр) и миллисекунды (12–14 цифр) различаются по количеству цифр; дата разбирается браузером (ISO 8601, «2026-12-31 23:59:59» и другие привычные форматы). Поле «Дата и время» заполняется из введённого значения и работает в обратную сторону — кнопка «→ В Unix» переводит локальную дату в секунды.</p>
+      </section>
+
+      <!-- ==================== IPv4 / CIDR ==================== -->
+      <section class="panel" id="panel-cidr" role="tabpanel" aria-labelledby="tab-cidr" hidden>
+        <p class="status" id="status-cidr" role="status" aria-live="polite"></p>
+        <div class="controls-row">
+          <label class="field grow" for="cidr-input"><span>IPv4-адрес и маска</span>
+            <input class="inp mono" id="cidr-input" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.1.10/24" value="192.168.1.10/24">
+          </label>
+          <button class="btn small" type="button" id="cidr-sample">Пример</button>
+          <button class="btn small ghost" type="button" id="cidr-clear">Очистить</button>
+        </div>
+        <div class="cols">
+          <div class="block">
+            <div class="block-head"><span class="block-title">Параметры сети</span></div>
+            <div class="kv-list" id="cidr-info"></div>
+          </div>
+          <div class="block">
+            <fieldset class="group">
+              <legend>Разбить на подсети</legend>
+              <div class="controls-row">
+                <label class="field" for="cidr-split-prefix"><span>Новый префикс</span><input class="inp mono num" id="cidr-split-prefix" type="number" min="0" max="32" step="1" value="26" inputmode="numeric"></label>
+                <button class="btn" type="button" id="cidr-split-btn">Разбить</button>
+                <button class="btn small" type="button" id="cidr-split-copy" data-copy-target="#cidr-subnets">Копировать список</button>
+              </div>
+              <p class="meta" id="cidr-split-meta"></p>
+              <pre class="subnets mono" id="cidr-subnets" hidden></pre>
+            </fieldset>
+            <p class="hint small">Форматы: <code>192.168.1.10/24</code>, <code>192.168.1.10 255.255.255.0</code>, <code>10.0.0.1</code> (без маски — /32). Для /31 доступно 2 адреса, для /32 — 1 (RFC 3021), для остальных — все адреса минус адрес сети и широковещательный. Разбиение показывает до 256 подсетей.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint">Страница работает без сервера, сборки и внешних библиотек: всё считается в браузере и открывается даже как локальный файл (<code>file://</code>). Никакие введённые данные не отправляются в сеть и не сохраняются.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · инструменты · утилиты считаются локально в браузере</span>
+    <span><a href="./">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/tools" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="assets/utils-toolbox-core.js"></script>
+<script src="assets/utils-toolbox-ui.js"></script>
+</body>
+</html>
