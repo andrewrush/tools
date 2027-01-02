@@ -46,13 +46,15 @@
 - **Ограничения**: анимированные GIF не поддерживаются и GIF не кодируется; EXIF-ориентация обрабатывается браузером при отрисовке; при пакетном скачивании браузер может один раз спросить разрешение на несколько загрузок; PNG сжимается без потерь (ползунок качества не используется).
 - **Локальный запуск**: `python -m http.server 8765` в этой папке → <http://localhost:8765/image-toolbox.html>; страница работает и как локальный файл (`file://`), т.к. не использует модули и воркеры.
 - `tools.json` — данные каталога: `id`, `title`, `category` (`office` | `media` | `games` | `utils`), `status` (`available` | `planned`), `description`, `tags`, `url` (демо), `repo` (код), `thumb` (превью 16:10). Превью для существующих инструментов берутся с основного сайта (`https://andrewrush.github.io/assets/previews/…`).
+- `tools-data.js` — автогенерированная копия `tools.json` (`window.__TOOLS_CATALOG__ = {...}`). Нужна, чтобы каталог открывался и как локальный файл (`file://`), где `fetch('tools.json')` запрещён: `index.html` сначала пробует `fetch`, а при ошибке берёт данные отсюда. Перегенерировать после правки `tools.json`: `python gen_tools_data.py tools` (или вручную заменить JSON в строке `window.__TOOLS_CATALOG__ = …;`).
 - `.nojekyll` — отключение Jekyll.
 
 ## Как добавить позицию
 
 1. Для готового инструмента: добавьте объект в `items` в `tools.json` со `status: "available"`, ссылками `url`/`repo` и `thumb`. Для запланированного: `status: "planned"`, без `url`/`repo`/`thumb` — карточка получит заглушку «В планах».
 2. Для нового инструмента в отдельном репозитории укажите `url` вида `https://andrewrush.github.io/<repo>/` и `repo` вида `https://github.com/andrewrush/<repo>`.
-3. Проверьте страницу локально: `python -m http.server 8765` в этой папке → <http://localhost:8765/>.
+3. Перегенерируйте `tools-data.js` из `tools.json` (иначе каталог на `file://` и офлайн-флешка покажут старые данные).
+4. Проверьте страницу локально: `python -m http.server 8765` в этой папке → <http://localhost:8765/>.
 
 ## Публикация
 
